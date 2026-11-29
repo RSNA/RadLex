@@ -7,6 +7,7 @@
      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
      xmlns:xml="http://www.w3.org/XML/1998/namespace"
      xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:RID1="http://radlex.org/RID/"
      xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
      xmlns:dcterms="http://purl.org/dc/terms/"
      xmlns:oboInOwl="http://www.geneontology.org/formats/oboInOwl#">
@@ -14,7 +15,7 @@
         <dcterms:description xml:lang="en">The RSNA RadLex® radiology ontology, a set of terms for use in radiology reporting, decision support, data mining, data registries, education, and research.</dcterms:description>
         <dcterms:license rdf:resource="https://www.rsna.org/uploadedFiles/RSNA/Content/Informatics/RadLex_License_Agreement_and_Terms_of_Use_V2_Final.pdf"/>
         <dcterms:title xml:lang="en">RadLex radiology ontology</dcterms:title>
-        <owl:versionInfo>4.4-dev</owl:versionInfo>
+        <owl:versionInfo>4.4</owl:versionInfo>
     </owl:Ontology>
     
 

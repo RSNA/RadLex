@@ -17,19 +17,26 @@ PREFIX rid: <http://www.radlex.org/RID/>
 # Also test that every rid:subclass_domain value is a declared class. A mistyped RID would otherwise make the
 # property unusable without saying why.
 #
-# A reasoner cannot catch either mistake, because OWL 2 Direct Semantics ignores annotations.
+# Also test that rid:subclass_domain is only asserted on annotation properties: those declared as
+# owl:AnnotationProperty, and OWL's built-in ones (rdfs:label, rdfs:comment, etc.), which are never declared.
+# On anything else, such as an object property or a class, it has no meaning and would be silently ignored.
+#
+# A reasoner cannot catch any of these mistakes, because OWL 2 Direct Semantics ignores annotations.
 #
 # VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
 # - For a property used outside its subclass domain: the entity carrying the value (for an axiom annotation,
 #   the annotated axiom's subject), the annotation property, and the value.
 # - For a subclass domain that isn't a declared class: the annotation property declaring it,
 #   rid:subclass_domain, and the undeclared value.
+# - For a subclass domain asserted on something other than an annotation property: that entity,
+#   rid:subclass_domain, and the value.
 #
 SELECT DISTINCT ?entity ?property ?value
 WHERE {
     {
-        ?property a owl:AnnotationProperty ;
-                  rdfs:subPropertyOf*/rid:subclass_domain ?domain .
+        # A use of a property (or its sub-property) on an entity outside the property's subclass domain.
+        ?declarer rid:subclass_domain ?domain .
+        ?property rdfs:subPropertyOf* ?declarer .
         ?subject ?property ?value .
         OPTIONAL { ?subject owl:annotatedSource ?source }
         BIND(COALESCE(?source, ?subject) AS ?entity)
@@ -40,8 +47,19 @@ WHERE {
     }
     UNION
     {
+        # A rid:subclass_domain value that isn't a declared class.
         BIND(rid:subclass_domain AS ?property)
         ?entity ?property ?value .
         FILTER NOT EXISTS { ?value a owl:Class }
+    }
+    UNION
+    {
+        # A rid:subclass_domain asserted on something other than an annotation property.
+        BIND(rid:subclass_domain AS ?property)
+        ?entity ?property ?value .
+        FILTER NOT EXISTS { ?entity a owl:AnnotationProperty }
+        FILTER(?entity NOT IN (rdfs:label, rdfs:comment, rdfs:seeAlso, rdfs:isDefinedBy, owl:deprecated,
+                               owl:versionInfo, owl:priorVersion, owl:backwardCompatibleWith,
+                               owl:incompatibleWith))
     }
 }

@@ -7,7 +7,15 @@ into those documents rather than repeating them, and adds what an agent most nee
 ## What this repository is
 
 The source of the RSNA RadLex® radiology ontology. The product is one file,
-`RadLex.owl` (RDF/XML, about 50 MB, about 48,000 classes). Everything else supports it:
+`RadLex.owl` (RDF/XML, about 50 MB, about 48,000 classes).
+
+The main tool is [ROBOT](https://robot.obolibrary.org/), the OBO community's
+command-line tool for OWL ontologies (a Java program, with a pinned version installed
+by `tests/scripts/install-robot.sh`). We use it to run the integrity checks (reasoning,
+OWL 2 DL profile, SPARQL-based `robot report`), to diff versions of `RadLex.owl`, and to
+edit it: SPARQL UPDATE queries, and templates that turn spreadsheets into classes.
+
+Everything else in the repository supports `RadLex.owl`:
 
 | Path | What it is |
 |---|---|

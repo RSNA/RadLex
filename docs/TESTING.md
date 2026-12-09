@@ -14,10 +14,11 @@ Actions workflow, defined in
 [`.github/workflows/robot-integrity.yml`](../.github/workflows/robot-integrity.yml).
 The workflow:
 
-1. Installs ROBOT.
+1. Installs ROBOT (`make robot`), and checks the setup (`make doctor`).
 2. Runs a reasoner-based consistency check and an OWL 2 DL profile check
-   (`tests/scripts/robot-check.sh`).
-3. Runs SPARQL-query-based checks (`tests/scripts/robot-report-tests.sh`).
+   (`make test-reason`, which runs `tests/scripts/robot-check.sh`).
+3. Runs SPARQL-query-based checks (`make test-report`, which runs
+   `tests/scripts/robot-report-tests.sh`).
 
 If either check fails, the workflow run is marked failed and the relevant
 output is uploaded as a build artifact:

@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 env:
+  # install-robot.sh reads this too; the cache key below uses it. ROBOT's Java heap is set in the Makefile.
   ROBOT_VERSION: 1.9.10
-  ROBOT_JAVA_ARGS: -Xmx4g
 
 jobs:
   robot-integrity:
@@ -45,12 +45,16 @@ jobs:
           path: tests/scripts/.robot
           key: robot-${{ env.ROBOT_VERSION }}
 
+      # The steps below run the same make targets as local development (docs/TESTING.md).
       - name: Install ROBOT
-        run: tests/scripts/install-robot.sh
+        run: make robot
+
+      - name: Check the development setup
+        run: make doctor
 
       - name: Run ROBOT integrity checks
         id: robot-check
-        run: tests/scripts/robot-check.sh
+        run: make test-reason
 
       - name: Upload unsatisfiability explanation
         if: failure() && steps.robot-check.outcome == 'failure'
@@ -70,7 +74,7 @@ jobs:
 
       - name: Run ROBOT report tests
         id: robot-report
-        run: tests/scripts/robot-report-tests.sh
+        run: make test-report
 
       - name: Upload ROBOT report
         if: failure() && steps.robot-report.outcome == 'failure'

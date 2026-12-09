@@ -1,0 +1,99 @@
+name: Makefile
+
+# Runs tests/scripts/makefile-test.sh, which tries every Makefile target, on the platforms developers use: macOS (its
+# BSD tools and old GNU make 3.81), Windows through WSL, set up as docs/CONTRIBUTING.md says, and Linux.
+
+on:
+  # Pushes to a branch in this repository that touch the Makefile or the scripts it runs.
+  push:
+    branches:
+      - '**'
+    paths: &paths
+      - Makefile
+      - .gitattributes
+      - scripts/**
+      - tests/scripts/**
+      - .github/workflows/makefile.yml
+  # Pull requests from forks, which `push` doesn't cover; the jobs skip in-repo PRs, as in robot-integrity.yml.
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Both jobs compare against main with `make diff` and `make next-rid`.
+  BASE: origin/main
+
+jobs:
+  unix:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            run-checks: 1
+          # robot-integrity.yml already runs `make test` on Linux.
+          - os: ubuntu-latest
+            run-checks: 0
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          # `make diff` and `make next-rid` need main.
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Pull request checkouts have no branch, and `make diff` needs one.
+      - name: Create a branch
+        run: git checkout -B ci-makefile-test
+
+      - name: Test the Makefile
+        env:
+          RUN_CHECKS: ${{ matrix.run-checks }}
+        run: tests/scripts/makefile-test.sh
+
+  wsl:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: wsl-bash {0}
+    steps:
+      - name: Set up WSL
+        uses: Vampire/setup-wsl@v7
+        with:
+          distribution: Ubuntu-24.04
+
+      # As docs/CONTRIBUTING.md says to. Steps run as root in WSL, hence no sudo.
+      - name: Install the tools inside WSL
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git make curl openjdk-21-jre
+
+      # docs/CONTRIBUTING.md says to clone inside WSL with WSL's git, not on the Windows side, so this job doesn't use
+      # actions/checkout. For a fork PR, github.sha is the PR's merge commit, which this repository has.
+      - name: Clone inside WSL
+        run: |
+          git clone https://github.com/${{ github.repository }}.git ~/RadLex
+          cd ~/RadLex
+          git fetch origin ${{ github.sha }}
+          git checkout -B ci-makefile-test ${{ github.sha }}
+
+      # Environment variables don't reach WSL, so BASE is passed explicitly.
+      - name: Test the Makefile
+        run: |
+          cd ~/RadLex
+          BASE=${{ env.BASE }} tests/scripts/makefile-test.sh

@@ -14,10 +14,11 @@ Actions workflow, defined in
 [`.github/workflows/robot-integrity.yml`](../.github/workflows/robot-integrity.yml).
 The workflow:
 
-1. Installs ROBOT.
+1. Installs ROBOT (`make robot`), and checks the setup (`make doctor`).
 2. Runs a reasoner-based consistency check and an OWL 2 DL profile check
-   (`tests/scripts/robot-check.sh`).
-3. Runs SPARQL-query-based checks (`tests/scripts/robot-report-tests.sh`).
+   (`make test-reason`, which runs `tests/scripts/robot-check.sh`).
+3. Runs SPARQL-query-based checks (`make test-report`, which runs
+   `tests/scripts/robot-report-tests.sh`).
 
 If either check fails, the workflow run is marked failed and the relevant
 output is uploaded as a build artifact:
@@ -34,10 +35,28 @@ To download an artifact from a failed run, open the run on GitHub and scroll
 to the **Artifacts** section at the bottom of the summary page (or use
 `gh run download <run-id>`).
 
+### The Makefile and its scripts
+
+A second workflow, **Makefile**
+([`.github/workflows/makefile.yml`](../.github/workflows/makefile.yml)), checks
+that the development tooling works where contributors run it: macOS, Windows
+through WSL (set up as [CONTRIBUTING.md](CONTRIBUTING.md#windows-use-wsl)
+describes), and Linux. It runs when a push or fork pull request changes the
+`Makefile`, `.gitattributes`, or anything in `scripts/` or `tests/scripts/`,
+and can be started by hand from the repository's **Actions** tab. On each
+platform, `tests/scripts/makefile-test.sh` runs every `make` target and checks
+what it produces; macOS and WSL also run `make test`. The script changes the
+clone's git config, so run it only in a throwaway clone.
+
 ## Running the tests locally
 
 All the scripts below live in `tests/scripts/` and are meant to be run from
 the repository root.
+
+> **Shortcut:** if you have `make`, `make test` does steps 1–3: it installs
+> the pinned ROBOT if needed and runs both checks with it, without changing
+> your PATH. `make test-reason` and `make test-report` run steps 2 and 3 on
+> their own.
 
 ### 1. Install ROBOT
 

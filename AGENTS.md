@@ -1,8 +1,7 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in this repository. Humans should start with
-[README.md](README.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md); this file points
-into those documents rather than repeating them, and adds what an agent most needs to know.
+Guidance for AI coding agents working in this repository. Humans: start with
+[README.md](README.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
 ## What this repository is
 
@@ -11,10 +10,9 @@ The source of the RSNA RadLex® radiology ontology. The product is one file,
 
 The main tool is [ROBOT](https://robot.obolibrary.org/), the OBO community's
 command-line tool for OWL ontologies (a Java program, with a pinned version installed
-by `tests/scripts/install-robot.sh`). We use it to investigate, test, and edit the ontology.
-That includes running the integrity checks (reasoning, OWL 2 DL profile, SPARQL-based 
-`robot report`) and diffing versions of `RadLex.owl`. Editing via ROBOT is via SPARQL UPDATE 
-queries and templates that turn TSV files into classes.
+by `tests/scripts/install-robot.sh`). We use it to read the ontology (e.g. SPARQL queries
+when planning a change), to test and diff it, and to edit it (SPARQL UPDATE, and templates
+that turn TSV files into classes).
 
 Everything else in the repository supports `RadLex.owl`:
 
@@ -60,7 +58,7 @@ To show reviewers what changed, generate a ROBOT diff against `main`
   unrelated `hasExactSynonym` lines; `robot convert` round-trips `main` cleanly. If an
   update reorders things, a small hand edit verified with `robot diff` against the
   ROBOT-produced output ("Ontologies are identical") is acceptable; say so in the PR.
-- **Don't open the whole file into context.** It is about 50 MB. Use `grep`, ROBOT
+- **Don't open the whole file into context.** Use `grep`, ROBOT
   queries (`robot query --query q.rq out.tsv`), or `robot extract` to look at parts of it.
 - **Declare every annotation property you use**, or the OWL 2 DL profile check fails.
   The SPARQL checks can't catch this, because ROBOT adds missing declarations on load.
@@ -76,18 +74,23 @@ reference for adding and obsoleting classes. Points agents get wrong:
   (`http://www.radlex.org/RID/RIDnnnnn`), matching its `RID:RadLexID`. This includes new
   modeling classes (e.g. obsolescence reasons). Meaning goes in `rdfs:label` (with
   `@en`), never in the IRI. Never reuse or change an existing RID.
+- **New RIDs go above the highest one on `main`.** Check open PRs for collisions, and
+  don't fill gaps: some lower numbers were left unused on purpose. (Per-contributor RID
+  ranges are a to-do in CONTRIBUTING.)
+- **Mind the two hosts.** Classes and properties are under `http://www.radlex.org/RID/`,
+  but the ontology IRI is `http://radlex.org/RID/RadLex.owl`, without `www`.
 - **Never delete a class**; obsolete it, as described in
   [Obsoleting a Class](docs/CONTRIBUTING.md#obsoleting-a-class). Today that means
   moving it under `RID15849` ("Obsolete RadLex Term"); RadLex does **not** yet use
   `owl:deprecated`, so don't add it unless the task asks for it. RadLex will probably
-  adopt it later, along with other OWL and OBO obsoletion practice (e.g. the
-  `obsolete ` label prefix, `IAO:0100001` replaced-by, `IAO:0000231` obsolescence
-  reason), as part of bringing RadLex into closer alignment with OWL and OBO
-  recommended practices. Even then, `RID15849` will stay the single parent of every
-  obsolete class, so that obsolete classes don't land at the root of browsers.
-- **Align with OBO only where no expressiveness is lost.** RadLex is moving toward OBO
-  conventions (e.g. `IAO_0000115` definitions, `oboInOwl:hasExactSynonym`), and BFO
-  upper-level classes are being restored, not removed as out of scope.
+  adopt it, and other OWL and OBO obsoletion practice, later. Even then, `RID15849`
+  will stay the single parent of every obsolete class, so that obsolete classes don't
+  land at the root of browsers.
+- **Align with OWL and OBO practice only where no expressiveness is lost.** RadLex is
+  moving toward OBO conventions (e.g. `IAO_0000115` definitions,
+  `oboInOwl:hasExactSynonym`), and BFO upper-level classes are being restored, not
+  removed as out of scope. When unsure, under-assert (e.g. choose the more general
+  obsolescence reason).
 - **Synonym kinds are separate properties**, under the abstract `RID:mapping_term`
   (`RID:Acronym`, `RID:Misspelling`, `RID:Unsanctioned_Term`, `RID:has_abbreviation`,
   ...). Don't propose collapsing them into `oboInOwl:hasSynonymType` axiom annotations,
@@ -95,7 +98,6 @@ reference for adding and obsoleting classes. Points agents get wrong:
   of a RadLex property (e.g. `hasExactSynonym ⊑ RID:mapping_term`) is fine and is not
   ontology hijacking; asserting relations between external terms, or adding
   `rdfs:range`/domain constraints to external properties, would be.
-- **Under-assert when unsure**, e.g. choose the more general obsolescence reason.
 
 ## Git and PRs
 
@@ -106,7 +108,7 @@ reference for adding and obsoleting classes. Points agents get wrong:
   `--force-with-lease`); don't merge `main` into a branch.
 - One logical change per PR. Fill in
   [the PR template](.github/PULL_REQUEST_TEMPLATE.md), including the affected classes
-  by `RIDnnnnn` and label, and the ROBOT diff (pasted if short, committed under
+  and the ROBOT diff (pasted if short, committed under
   `docs/changes/<branch>.md` if long).
 - Don't commit generated or large artifacts: check outputs, `RadLex-bioportal.owl`,
   compressed copies of `RadLex.owl`, or scratch TSVs. Put scratch files in `tmp/`.
@@ -115,11 +117,12 @@ reference for adding and obsoleting classes. Points agents get wrong:
 
 ## Writing style for docs and PRs
 
-Plain, direct English. Cite RIDs with their labels (`RID1301` lung). Give counts when
+Plain, direct English. Give RIDs with their labels (`RID1301` lung). Give counts when
 describing bulk changes. Keep docs up to date in the same PR as the change they describe.
 
 ## Help maintain this file
-Recommend updates when: 
+
+Recommend updates when:
 - Changes in PRs would otherwise render it outdated.
 - They would have avoided issues or made work more efficient.
 

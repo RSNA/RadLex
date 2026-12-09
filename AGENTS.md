@@ -10,7 +10,7 @@ The source of the RSNA RadLex® radiology ontology. The product is one file,
 
 The main tool is [ROBOT](https://robot.obolibrary.org/), the OBO community's
 command-line tool for OWL ontologies (a Java program, with a pinned version installed
-by `tests/scripts/install-robot.sh`). We use it to read the ontology (e.g. SPARQL queries
+by `make robot`). We use it to read the ontology (e.g. SPARQL queries
 when planning a change), to test and diff it, and to edit it (SPARQL UPDATE, and templates
 that turn TSV files into classes).
 
@@ -19,31 +19,39 @@ Everything else in the repository supports `RadLex.owl`:
 | Path | What it is |
 |---|---|
 | `RadLex.owl` | The ontology. Most PRs change only this file. |
+| `Makefile` | Entry point for setup, checks, diffs and RID lookup. `make` lists the targets. |
 | `tests/scripts/` | ROBOT install and check scripts, run by CI and locally. |
 | `tests/sparql/robot/*.rq` | Custom `robot report` checks, listed in `tests/robot-report-profile.txt`. |
 | `templates/` | ROBOT templates that generated bulk additions, with READMEs explaining them. |
-| `scripts/` | One-off and release tools, such as `punning-tool/` for BioPortal. |
+| `scripts/` | Development and release tools: `doctor.sh`, the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
 | `docs/` | Contributing, testing and BioPortal release guides; `docs/changes/` holds committed ROBOT diffs. |
 | `tmp/` | Git-ignored scratch space. |
 
 ## Commands
 
-Run everything from the repository root.
+Run everything from the repository root. Prefer the `Makefile` targets; CI runs the same
+ones. Each target that needs ROBOT installs the pinned version first and uses it, without
+changing your PATH.
 
 ```sh
-tests/scripts/install-robot.sh                  # pinned ROBOT (see ROBOT_VERSION in the CI workflow)
-export PATH="$PWD/tests/scripts/.robot:$PATH"
-tests/scripts/robot-check.sh                    # ELK reasoner + OWL 2 DL profile check
-tests/scripts/robot-report-tests.sh             # SPARQL checks -> robot-report.tsv
+make doctor          # check the tools and setup, and say what's missing
+make test            # both CI checks: test-reason + test-report
+make test-reason     # ELK reasoner + OWL 2 DL profile check (tests/scripts/robot-check.sh)
+make test-report     # SPARQL checks -> robot-report.tsv (tests/scripts/robot-report-tests.sh)
+make diff            # ROBOT diff of RadLex.owl against main -> docs/changes/<branch>.md
+make roundtrip       # count lines a ROBOT re-save would change (re-serialization noise)
+make next-rid        # next free RID above the highest on main or in the working copy
+make clean           # remove check outputs and tmp/ copies of RadLex.owl
 ```
 
-Both check scripts must pass before a PR can merge. ROBOT needs several GB of memory for
-this file (CI sets `ROBOT_JAVA_ARGS=-Xmx4g`). Failure output: `unsatisfiable-explanation.owl`,
+Both checks must pass before a PR can merge. ROBOT needs several GB of memory for this
+file; the `Makefile` sets `ROBOT_JAVA_ARGS=-Xmx4g`, as CI does (override with e.g.
+`make test ROBOT_JAVA_ARGS=-Xmx8g`). Failure output: `unsatisfiable-explanation.owl`,
 `dl-profile-report.txt`, `robot-report.tsv` (all git-ignored). See
 [docs/TESTING.md](docs/TESTING.md) for what each check means and how to add one.
 
-To show reviewers what changed, generate a ROBOT diff against `main`
-([CONTRIBUTING step 5](docs/CONTRIBUTING.md#5-generate-a-diff-with-robot-recommended)).
+For ad-hoc `robot` commands (queries, updates, extracts), put the pinned install on your
+PATH: `export PATH="$PWD/tests/scripts/.robot:$PATH"`.
 
 ## Editing `RadLex.owl`
 
@@ -52,10 +60,11 @@ To show reviewers what changed, generate a ROBOT diff against `main`
   template for bulk additions, over regex or Python text patches to the XML. Text patches
   have put lines inside nested restrictions or other wrong places.
 - **Check the serialization afterwards.** `.gitattributes` routes `*.owl` through a ROBOT
-  diff driver, so `git diff` may show a semantic diff. Also look at the raw text diff
-  (`git diff --no-ext-diff --stat`, then the diff itself) for re-serialization churn beyond
-  what Protégé would write. Known noise: `robot query --update` reorders roughly 30
-  unrelated `hasExactSynonym` lines; `robot convert` round-trips `main` cleanly. If an
+  diff driver, so in a clone set up with `make git-diff-driver`, `git diff` shows a semantic
+  diff. Also look at the raw text diff (`git diff --no-ext-diff --stat`, then the diff
+  itself) for re-serialization churn beyond what Protégé would write. Known noise:
+  `robot query --update` reorders roughly 30 unrelated `hasExactSynonym` lines;
+  `make roundtrip` reports no differences on `main`. If an
   update reorders things, a small hand edit verified with `robot diff` against the
   ROBOT-produced output ("Ontologies are identical") is acceptable; say so in the PR.
 - **Don't open the whole file into context.** Use `grep`, ROBOT
@@ -74,7 +83,8 @@ reference for adding and obsoleting classes. Points agents get wrong:
   (`http://www.radlex.org/RID/RIDnnnnn`), matching its `RID:RadLexID`. This includes new
   modeling classes (e.g. obsolescence reasons). Meaning goes in `rdfs:label` (with
   `@en`), never in the IRI. Never reuse or change an existing RID.
-- **New RIDs go above the highest one on `main`.** Check open PRs for collisions, and
+- **New RIDs go above the highest one on `main`** (`make next-rid` prints the next one).
+  Check open PRs for collisions, and
   don't fill gaps: some lower numbers were left unused on purpose. (Per-contributor RID
   ranges are a to-do in CONTRIBUTING.)
 - **Mind the two hosts.** Classes and properties are under `http://www.radlex.org/RID/`,
@@ -109,7 +119,12 @@ reference for adding and obsoleting classes. Points agents get wrong:
 - One logical change per PR. Fill in
   [the PR template](.github/PULL_REQUEST_TEMPLATE.md), including the affected classes
   and the ROBOT diff (pasted if short, committed under
-  `docs/changes/<branch>.md` if long).
+  `docs/changes/<branch>.md` if long). `make diff` writes that file; rebase onto an
+  up-to-date `main` first, or the diff shows `main`'s newer changes as reverted.
+- Changing the `Makefile`, `.gitattributes`, `scripts/` or `tests/scripts/` triggers the
+  **Makefile** workflow on macOS, WSL and Linux. Update `tests/scripts/makefile-test.sh`
+  for new or changed targets, and run it only in a throwaway clone (it changes git config).
+  Keep shell scripts and the `Makefile` POSIX-portable (macOS ships GNU make 3.81 and BSD tools).
 - Don't commit generated or large artifacts: check outputs, `RadLex-bioportal.owl`,
   compressed copies of `RadLex.owl`, or scratch TSVs. Put scratch files in `tmp/`.
 - Never merge a PR yourself, and never upload to BioPortal; releases follow

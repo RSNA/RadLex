@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git external diff driver: show a ROBOT diff of two OWL files instead of a line diff. `make git-diff-driver` sets it up
+# (docs/CONTRIBUTING.md, "Viewing Ontology Changes in Git").
+# Git calls it with 7 arguments: path old-file old-hex old-mode new-file new-hex new-mode
+
+# Git runs this outside make, so use the pinned ROBOT from this repository when it's installed, else `robot` on PATH.
+robot=$(dirname "$0")/../tests/scripts/.robot/robot
+[ -x "$robot" ] || robot=robot
+
+# Loading both versions of RadLex.owl takes about 1.5 GB.
+ROBOT_JAVA_ARGS=${ROBOT_JAVA_ARGS:--Xmx4g}
+export ROBOT_JAVA_ARGS
+
+echo "DIFFERENCES in $1:"
+# Piping through cat makes the script exit 0 even if ROBOT fails (e.g. on a file with merge-conflict
+# markers). Otherwise git stops the whole diff at that file, without showing the remaining files.
+"$robot" diff --left "$2" --right "$5" --format markdown | cat

@@ -1,2 +1,8 @@
 *.owl	diff=owl
 *.ofn	diff=owl
+
+# Shell scripts and the Makefile keep LF line endings in every checkout, even with core.autocrlf=true
+# (Git for Windows' default): with CRLF, they fail under WSL or Linux.
+*.sh                   text eol=lf
+scripts/robot-git-diff text eol=lf
+Makefile               text eol=lf

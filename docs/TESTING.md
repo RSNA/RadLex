@@ -39,6 +39,11 @@ to the **Artifacts** section at the bottom of the summary page (or use
 All the scripts below live in `tests/scripts/` and are meant to be run from
 the repository root.
 
+> **Shortcut:** if you have `make`, `make test` does steps 1–3: it installs
+> the pinned ROBOT if needed and runs both checks with it, without changing
+> your PATH. `make test-reason` and `make test-report` run steps 2 and 3 on
+> their own.
+
 ### 1. Install ROBOT
 
 ```sh

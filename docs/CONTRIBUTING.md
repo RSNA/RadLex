@@ -22,11 +22,26 @@ Before contributing, ensure you have the following installed:
 | **Java** (11 or later; CI uses 21) | To run ROBOT. Check with `java -version`; macOS and Linux may already have it | [Eclipse Temurin install guide](https://adoptium.net/installation/) (installers and package managers for each platform) |
 | **[ROBOT](https://robot.obolibrary.org/)** | Command-line tool for running the integrity checks and generating diffs *(recommended)* | Install the pinned version with `tests/scripts/install-robot.sh` (see [step 4](#4-run-the-integrity-checks)); docs at [robot.obolibrary.org](https://robot.obolibrary.org/) |
 
+Running `make doctor` checks for these tools and says what's missing. `make` with no target lists everything the `Makefile` can do.
+
+### Windows: Use WSL
+
+The `Makefile` and scripts need a Unix shell. On Windows, run them in [WSL](https://learn.microsoft.com/windows/wsl/install) (e.g. Ubuntu):
+
+* **Install the tools inside WSL:** `sudo apt install git make curl openjdk-21-jre`. A Java installed on the Windows side doesn't count.
+* **Clone inside WSL** (e.g. into `~/RadLex`) with WSL's `git`, not under `/mnt/c/`. Files there are much faster to work with, and line endings stay as the repository has them. Protégé on Windows can still open the file, at `\\wsl$\Ubuntu\home\<user>\RadLex\RadLex.owl`.
+* **Give WSL enough memory.** ROBOT needs more than 4 GB, and WSL gets half of Windows' memory by default. If `make doctor` warns about memory, set e.g. `memory=8GB` under `[wsl2]` in `%UserProfile%\.wslconfig`, then run `wsl --shutdown` from Windows.
+* **Use one git per clone.** Don't also open a WSL clone with Git for Windows or GitHub Desktop. Among other things, `make git-diff-driver` records a WSL path that Windows git can't run.
+
 ### Viewing Ontology Changes in Git *(Optional)*
 
 Protégé can reorder large parts of `RadLex.owl` when it saves, so an ordinary `git diff` of the file is often long and hard to read. You can instead have git show changes to `.owl` and `.ofn` files as a ROBOT diff, listing the axioms and annotations added and removed for each class: the same output as [step 5](#5-generate-a-diff-with-robot-recommended).
 
-The repository's `.gitattributes` file assigns those files to a diff driver named `owl`. Until you configure that driver, git ignores the assignment and shows ordinary text diffs, so this setup is entirely optional. To configure it:
+The repository's `.gitattributes` file assigns those files to a diff driver named `owl`. Until you configure that driver, git ignores the assignment and shows ordinary text diffs, so this setup is entirely optional.
+
+> **Shortcut:** `make git-diff-driver` does the setup below in one step. It points git at the repository's copy of the script, [`scripts/robot-git-diff`](../scripts/robot-git-diff), which uses the pinned ROBOT, so it doesn't need `robot` on your PATH.
+
+To configure it by hand:
 
 1. **Put ROBOT on your PATH** (see [step 4](#4-run-the-integrity-checks)). Git runs the driver in a separate process, so `robot` must resolve wherever you run `git`, e.g. by adding the `export PATH=...` line to your shell profile.
 
@@ -122,6 +137,8 @@ tests/scripts/robot-check.sh                    # reasoner-based consistency che
 tests/scripts/robot-report-tests.sh             # SPARQL-query-based checks
 ```
 
+> **Shortcut:** `make test` runs both, after installing the pinned ROBOT if needed, without changing your PATH. `make test-reason` and `make test-report` run them one at a time.
+
 If `robot-check.sh` fails, see `unsatisfiable-explanation.owl` (reasoner check) or `dl-profile-report.txt` (OWL 2 DL profile check, e.g. an undeclared property) for why. If `robot-report-tests.sh` fails, `robot-report.tsv` lists each violation and the term that caused it. [TESTING.md](TESTING.md) explains each check, and how to read and fix its failures.
 
 ### 5. Generate a Diff with ROBOT *(Recommended)*
@@ -139,6 +156,8 @@ robot diff \
 ```
 
 > `--format markdown` produces a diff that renders readably on GitHub. Omit it to get ROBOT's default plain-text format.
+
+> **Shortcut:** `make diff` runs the commands above.
 
 Before running it, make sure your local `main` is up to date with RSNA's (see [step 1](#1-fork-and-clone-the-repository)) and your branch is rebased onto it (see [step 8](#8-respond-to-review-and-keep-your-branch-up-to-date)). Otherwise the diff will also show changes made on `main` since your branch started, as if your branch had reverted them.
 

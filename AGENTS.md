@@ -11,9 +11,10 @@ The source of the RSNA RadLex® radiology ontology. The product is one file,
 
 The main tool is [ROBOT](https://robot.obolibrary.org/), the OBO community's
 command-line tool for OWL ontologies (a Java program, with a pinned version installed
-by `tests/scripts/install-robot.sh`). We use it to run the integrity checks (reasoning,
-OWL 2 DL profile, SPARQL-based `robot report`), to diff versions of `RadLex.owl`, and to
-edit it: SPARQL UPDATE queries, and templates that turn spreadsheets into classes.
+by `tests/scripts/install-robot.sh`). We use it to investigate, test, and edit the ontology.
+That includes running the integrity checks (reasoning, OWL 2 DL profile, SPARQL-based 
+`robot report`) and diffing versions of `RadLex.owl`. Editing via ROBOT is via SPARQL UPDATE 
+queries and templates that turn TSV files into classes.
 
 Everything else in the repository supports `RadLex.owl`:
 
@@ -98,6 +99,7 @@ reference for adding and obsoleting classes. Points agents get wrong:
 
 ## Git and PRs
 
+- Do not push unless specifically asked.
 - `main` is protected: every change goes through a PR that is up to date with `main`,
   approved by someone other than its author, and passing `robot-integrity`. History is
   linear: rebase onto `main` (`git rebase origin/main`, push with
@@ -115,3 +117,9 @@ reference for adding and obsoleting classes. Points agents get wrong:
 
 Plain, direct English. Cite RIDs with their labels (`RID1301` lung). Give counts when
 describing bulk changes. Keep docs up to date in the same PR as the change they describe.
+
+## Help maintain this file
+Recommend updates when: 
+- Changes in PRs would otherwise render it outdated.
+- They would have avoided issues or made work more efficient.
+

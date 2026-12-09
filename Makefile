@@ -54,14 +54,16 @@ test-report: robot  ## Run the SPARQL-query-based checks (see robot-report.tsv)
 BASE ?= main
 BRANCH := $(shell git branch --show-current)
 DIFF_OUT ?= docs/changes/$(BRANCH).md
+# BASE's copy of RadLex.owl. A BASE like upstream/main has a slash, which would name a subdirectory of tmp/.
+BASE_OWL = tmp/RadLex-$(subst /,-,$(BASE)).owl
 
 .PHONY: diff
 diff: robot  ## Write a ROBOT diff of RadLex.owl against BASE (default main) to docs/changes/<branch>.md
 	@test -n "$(BRANCH)" || { echo "diff: not on a branch" >&2; exit 1; }
 	@test "$(BRANCH)" != "$(BASE)" || { echo "diff: on $(BASE) itself; switch to your working branch" >&2; exit 1; }
 	mkdir -p tmp $(dir $(DIFF_OUT))
-	git show $(BASE):RadLex.owl > tmp/RadLex-$(BASE).owl
-	robot diff --left tmp/RadLex-$(BASE).owl --right RadLex.owl --format markdown --output $(DIFF_OUT)
+	git show $(BASE):RadLex.owl > $(BASE_OWL)
+	robot diff --left $(BASE_OWL) --right RadLex.owl --format markdown --output $(DIFF_OUT)
 	@echo "Wrote $(DIFF_OUT)"
 
 # Re-saves RadLex.owl with ROBOT into tmp/ and counts the lines that differ. ROBOT round-trips main's RadLex.owl
@@ -94,7 +96,7 @@ next-rid:  ## Print the next free RID: one above the highest on BASE (default ma
 .PHONY: clean
 clean:  ## Remove the check outputs and the copies of RadLex.owl in tmp/ (all git-ignored)
 	rm -f unsatisfiable-explanation.owl dl-profile-report.txt robot-report.tsv \
-		tmp/RadLex-$(BASE).owl tmp/RadLex-roundtrip.owl
+		$(BASE_OWL) tmp/RadLex-roundtrip.owl
 
 # See https://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 .PHONY: help

@@ -35,6 +35,19 @@ To download an artifact from a failed run, open the run on GitHub and scroll
 to the **Artifacts** section at the bottom of the summary page (or use
 `gh run download <run-id>`).
 
+### The Makefile and its scripts
+
+A second workflow, **Makefile**
+([`.github/workflows/makefile.yml`](../.github/workflows/makefile.yml)), checks
+that the development tooling works where contributors run it: macOS, Windows
+through WSL (set up as [CONTRIBUTING.md](CONTRIBUTING.md#windows-use-wsl)
+describes), and Linux. It runs when a push or fork pull request changes the
+`Makefile`, `.gitattributes`, or anything in `scripts/` or `tests/scripts/`,
+and can be started by hand from the repository's **Actions** tab. On each
+platform, `tests/scripts/makefile-test.sh` runs every `make` target and checks
+what it produces; macOS and WSL also run `make test`. The script changes the
+clone's git config, so run it only in a throwaway clone.
+
 ## Running the tests locally
 
 All the scripts below live in `tests/scripts/` and are meant to be run from

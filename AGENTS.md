@@ -99,7 +99,7 @@ reference for adding and obsoleting classes. Points agents get wrong:
 - **Record the obsolescence reason** with `IAO:0000231`. Its value is a reason *class*
   under `RID51967` (obsolescence reason), not one of IAO's reason
   individuals and not free text (`RID:subclass_range` enforces this). Never use `RID51967`
-  itself; if the reason is unknown, leave the property out.
+  obsolescence reason itself; if the reason is unknown, leave the property out.
 - **Align with OWL and OBO practice only where no expressiveness is lost.** RadLex is
   moving toward OBO conventions (e.g. `IAO_0000115` definitions,
   `oboInOwl:hasExactSynonym`), and BFO upper-level classes are being restored, not

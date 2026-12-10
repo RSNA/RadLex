@@ -1,21 +1,28 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX rid: <http://www.radlex.org/RID/>
 
 #
 # Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
 #
-# Test that no class uses RID51967 ("obsolescence reason") itself as its obo:IAO_0000231 ("has
-# obsolescence reason") value (issue #40). RID51967 only gathers the kinds of reason; a value must be one of its
-# subclasses. When the reason is unknown, leave the property out. value_outside_subclass_range.rq checks that
-# the value is RID51967 or a subclass; this check excludes RID51967 itself.
+# Test that no class uses RID51967 ("obsolescence reason") itself as its obo:IAO_0000231 ("has obsolescence
+# reason") value, through that property or a sub-property (issue #40). RID51967 only gathers the kinds of reason;
+# a value must be one of its subclasses. When the reason is unknown, leave the property out.
+# value_outside_subclass_range.rq checks that the value is RID51967 or a subclass; this check excludes RID51967
+# itself.
+#
+# Also test that RID15849 ("Obsolete RadLex Term") itself carries no reason. It gathers the obsolete classes and
+# was never made obsolete, but value_outside_subclass_domain.rq accepts it, because a subclass domain includes
+# the class itself.
 #
 # VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
 # - The class carrying the value.
-# - obo:IAO_0000231.
-# - rid:RID51967.
+# - obo:IAO_0000231, or the sub-property used.
+# - The value.
 #
 SELECT ?entity ?property ?value
 WHERE {
-    VALUES (?property ?value) { (obo:IAO_0000231 rid:RID51967) }
+    ?property rdfs:subPropertyOf* obo:IAO_0000231 .
     ?entity ?property ?value .
+    FILTER(?value = rid:RID51967 || ?entity = rid:RID15849)
 }

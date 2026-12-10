@@ -2,16 +2,13 @@
 
 ## Left
 - Ontology IRI: `http://radlex.org/RID/RadLex.owl`
-- Version IRI: *None*
-- Loaded from: `file:/Users/jclerman/git/RadLex/tmp/RadLex-main.owl`
+- Loaded from: `RadLex.owl` on `main`
 
 ## Right
 - Ontology IRI: `http://radlex.org/RID/RadLex.owl`
-- Version IRI: *None*
-- Loaded from: `file:/Users/jclerman/git/RadLex/RadLex.owl`
+- Loaded from: `RadLex.owl` on `40-obsolescence-reason-model`
 
 ### Ontology imports 
-
 
 
 ### Ontology annotations 
@@ -223,7 +220,7 @@
 
 - [obsolescence reason](http://www.radlex.org/RID/RID51967) [label](http://www.w3.org/2000/01/rdf-schema#label) "obsolescence reason"@en 
 
-- [obsolescence reason](http://www.radlex.org/RID/RID51967) SubClassOf [Einheit der Radlex-Ontologie](http://www.radlex.org/RID/RID0) 
+- [obsolescence reason](http://www.radlex.org/RID/RID51967) SubClassOf [RadLex ontology entity](http://www.radlex.org/RID/RID0) 
 
 
 ### out of scope `http://www.radlex.org/RID/RID51978`

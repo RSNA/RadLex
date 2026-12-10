@@ -10,7 +10,7 @@ ERROR	file:./tests/sparql/robot/value_outside_declared_range.rq
 ERROR	file:./tests/sparql/robot/value_outside_subclass_domain.rq
 ERROR	file:./tests/sparql/robot/value_outside_subclass_range.rq
 ERROR	file:./tests/sparql/robot/obsolescence_reason_too_general.rq
-WARN	file:./tests/sparql/robot/redundant_obsolescence_reason.rq
+ERROR	file:./tests/sparql/robot/redundant_obsolescence_reason.rq
 WARN	file:./tests/sparql/robot/obsolete_class_without_obsolescence_reason.rq
 ERROR	file:./tests/sparql/robot/ontology_version_info.rq
 ERROR	file:./tests/sparql/robot/empty_annotation_value.rq

@@ -6,8 +6,8 @@ PREFIX rid: <http://www.radlex.org/RID/>
 # Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
 #
 # Test that every obsolete class records why it was made obsolete, with at least one obo:IAO_0000231 ("has
-# obsolescence reason") value (issue #40). An obsolete class is one filed, directly or through another obsolete
-# class, under RID15849 ("Obsolete RadLex Term").
+# obsolescence reason") value, through that property or a sub-property (issue #40). An obsolete class is one filed,
+# directly or through another obsolete class, under RID15849 ("Obsolete RadLex Term").
 #
 # Run at WARN: a missing reason means the reason is unknown, and many classes obsoleted before #40 have no
 # recorded reason. Every new obsoletion should record one. The goal is a reason for every obsolete class, and then
@@ -22,6 +22,6 @@ SELECT ?entity ?property ?value
 WHERE {
     ?entity rdfs:subClassOf+ rid:RID15849 .
     VALUES ?property { obo:IAO_0000231 }
-    FILTER NOT EXISTS { ?entity ?property ?reason }
+    FILTER NOT EXISTS { ?anyProperty rdfs:subPropertyOf* ?property . ?entity ?anyProperty ?reason }
     BIND("" AS ?value)
 }

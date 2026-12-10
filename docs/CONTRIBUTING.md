@@ -269,10 +269,10 @@ The values of `IAO:0000231` are subclasses of `RID51967` obsolescence reason. IA
 
 - Use the most specific reason you know to be true. If in doubt, use the more general one.
 - A class may have more than one reason (e.g. a duplicate whose name was also erroneous), but not both a reason and its parent.
-- Never use `RID51967` itself. If the reason is unknown, leave `IAO:0000231` out.
-- If no reason fits, propose a new subclass of `RID51967` in a PR.
+- Never use `RID51967` obsolescence reason itself. If the reason is unknown, leave `IAO:0000231` out.
+- If no reason fits, propose a new subclass of `RID51967` obsolescence reason in a PR.
 
-The CI checks enforce this. `IAO:0000231` declares `RID:subclass_domain` `RID15849`, so only obsolete classes may carry it. It also declares `RID:subclass_range` `RID51967`, so every value must be a reason class: not free text, and not an IAO individual. An obsolete class with no reason is reported as a warning, not an error, because many classes obsoleted before this model was added have no recorded reason. The goal is a reason for every obsolete class, and then an error, but it isn't yet known whether every reason can be determined.
+The CI checks enforce this. `IAO:0000231` declares `RID:subclass_domain` `RID15849` Obsolete RadLex Term, so only obsolete classes may carry it (but not `RID15849` itself). It also declares `RID:subclass_range` `RID51967` obsolescence reason, so every value must be a reason class: not free text, and not an IAO individual. An obsolete class with no reason is reported as a warning, not an error, because many classes obsoleted before this model was added have no recorded reason. The goal is a reason for every obsolete class, and then an error, but it isn't yet known whether every reason can be determined.
 
 ### Guidelines for Good Contributions
 

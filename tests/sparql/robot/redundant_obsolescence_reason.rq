@@ -4,19 +4,21 @@ PREFIX obo: <http://purl.obolibrary.org/obo/>
 #
 # Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
 #
-# Test that no class has two obo:IAO_0000231 ("has obsolescence reason") values where one is a subclass of the
-# other (issue #40), e.g. both "duplicate term" and its parent "concepts merged". The more specific reason already
-# implies the more general one, so the general one is redundant. A class may have several reasons that are not
-# related this way.
+# Test that no class has two obo:IAO_0000231 ("has obsolescence reason") values, through that property or its
+# sub-properties, where one is a subclass of the other (issue #40), e.g. both "duplicate term" and its parent
+# "concepts merged". The more specific reason already implies the more general one, so the general one is
+# redundant. A class may have several reasons that are not related this way.
 #
 # VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
 # - The class carrying both values.
-# - obo:IAO_0000231.
+# - obo:IAO_0000231, or the sub-property carrying the redundant value.
 # - The redundant, more general reason.
 #
 SELECT DISTINCT ?entity ?property ?value
 WHERE {
-    VALUES ?property { obo:IAO_0000231 }
-    ?entity ?property ?specific, ?value .
+    ?specificProperty rdfs:subPropertyOf* obo:IAO_0000231 .
+    ?property rdfs:subPropertyOf* obo:IAO_0000231 .
+    ?entity ?specificProperty ?specific .
+    ?entity ?property ?value .
     ?specific rdfs:subClassOf+ ?value .
 }

@@ -240,13 +240,39 @@ To obsolete a class:
 2. **Keep its identity.** Leave its IRI and `RID:RadLexID` unchanged.
 3. **Record its name.** Add `RID:Preferred_Name_for_Obsolete` with the term's preferred name, and keep its `rdfs:label` value(s). CI fails if an obsolete class has no English label.
 4. **Point to its replacement**, if there is one: add `RID:Replaced_by`, referencing the live class to use instead.
-5. **Explain why**, in an `RID:Comment` (e.g. "duplicate of RIDnnnnn").
+5. **Record why.** Add `IAO:0000231` ("has obsolescence reason") with a reason class as its value (see [Obsolescence reasons](#obsolescence-reasons) below). Put any further explanation in an `RID:Comment`, but name the replacement with `RID:Replaced_by`, not in the comment.
 6. **Handle its subclasses.** Every subclass of an obsolete class is itself obsolete. Before obsoleting a class, re-parent any subclasses that should stay live.
 7. **Re-point references.** Any live class whose axioms name the obsoleted class must be updated to name its replacement instead; CI fails otherwise. In Protégé, the class's **Usage** view lists these references.
 
 Some obsolete classes also carry `RID:Radlex_version_of_class_change` with the release that obsoleted them, e.g. `4.4 obs`.
 
 In your PR, list each obsoleted class under **Obsoleted** in the template.
+
+#### Obsolescence reasons
+
+The values of `IAO:0000231` are subclasses of `RID51967` obsolescence reason. IAO uses a fixed set of reason *individuals* as values; RadLex uses *classes* instead, so that a reason can have more specific kinds. Each top-level reason links to the IAO or OMO reason it corresponds to with `RID:ExternalRefID`.
+
+| Reason | IAO/OMO reason | Use when |
+|---|---|---|
+| `RID51968` concepts merged | `IAO:0000227` | the class was combined with another, and one class was kept |
+| &nbsp;&nbsp;`RID51969` duplicate term | | it meant the same as another class |
+| &nbsp;&nbsp;`RID51970` misspelled term | | its name misspelled another class's name |
+| &nbsp;&nbsp;`RID51971` variant word form | | its name was a plural, singular or other variant of another class's name |
+| `RID51972` failed exploratory term | `IAO:0000103` | it was an attempt at structuring the ontology that didn't work out |
+| &nbsp;&nbsp;`RID51973` instance-level procedure slot | | it was an instance-level slot for a procedure |
+| &nbsp;&nbsp;`RID51974` procedure duplicated as step | | it modeled a procedure as a procedure step, and a class for the same procedure was kept (this reason is also a kind of duplicate term) |
+| &nbsp;&nbsp;`RID51975` conjoined or disjoint term | | it joined entities with "and" or "or" |
+| &nbsp;&nbsp;`RID51976` restructured grouping | | a restructuring made the grouping unnecessary |
+| `RID51977` domain entity does not exist | `OMO:0001002` | the entity it named doesn't exist |
+| `RID51978` out of scope | `OMO:0001000` | it turned out to be outside RadLex's scope |
+| `RID51979` concept split | `IAO:0000229` | it was split into two or more classes |
+
+- Use the most specific reason you know to be true. If in doubt, use the more general one.
+- A class may have more than one reason (e.g. a duplicate whose name was also erroneous), but not both a reason and its parent.
+- Never use `RID51967` itself. If the reason is unknown, leave `IAO:0000231` out.
+- If no reason fits, propose a new subclass of `RID51967` in a PR.
+
+The CI checks enforce this. `IAO:0000231` declares `RID:subclass_domain` `RID15849`, so only obsolete classes may carry it. It also declares `RID:subclass_range` `RID51967`, so every value must be a reason class: not free text, and not an IAO individual. An obsolete class with no reason is reported as a warning, not an error, because many classes obsoleted before this model was added have no recorded reason. The goal is a reason for every obsolete class, and then an error, but it isn't yet known whether every reason can be determined.
 
 ### Guidelines for Good Contributions
 

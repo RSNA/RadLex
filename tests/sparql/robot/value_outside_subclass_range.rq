@@ -1,0 +1,62 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rid: <http://www.radlex.org/RID/>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that every value of an annotation property that declares a rid:subclass_range, including one inherited from
+# a superproperty, is that class or one of its subclasses. A literal, or an IRI that is not a subclass of the
+# range, is a violation. For example, obo:IAO_0000231 ("has obsolescence reason") declares the subclass range
+# RID51967 ("obsolescence reason"), so its values must be reason classes, not free text and not
+# IAO's reason individuals. A property with several values must satisfy each of them. A value that is a named
+# union (owl:unionOf), directly or through owl:equivalentClass, accepts a subclass of any of its members. This is
+# the value-side counterpart of value_outside_subclass_domain.rq.
+#
+# Also test that every rid:subclass_range value is a declared class, and that rid:subclass_range is only asserted
+# on annotation properties, as value_outside_subclass_domain.rq does for rid:subclass_domain.
+#
+# A reasoner cannot catch any of these mistakes, because OWL 2 Direct Semantics ignores annotations.
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - For a value outside the subclass range: the entity carrying the value (for an axiom annotation, the
+#   annotated axiom's subject), the annotation property, and the value.
+# - For a subclass range that isn't a declared class: the annotation property declaring it,
+#   rid:subclass_range, and the undeclared value.
+# - For a subclass range asserted on something other than an annotation property: that entity,
+#   rid:subclass_range, and the value.
+#
+SELECT DISTINCT ?entity ?property ?value
+WHERE {
+    {
+        # A value of a property (or its sub-property) outside the property's subclass range.
+        ?declarer rid:subclass_range ?range .
+        ?property rdfs:subPropertyOf* ?declarer .
+        ?subject ?property ?value .
+        OPTIONAL { ?subject owl:annotatedSource ?source }
+        BIND(COALESCE(?source, ?subject) AS ?entity)
+        FILTER NOT EXISTS {
+            ?range ((owl:equivalentClass|^owl:equivalentClass)|(owl:unionOf/rdf:rest*/rdf:first))* ?class .
+            ?value rdfs:subClassOf* ?class .
+            FILTER(isIRI(?value))
+        }
+    }
+    UNION
+    {
+        # A rid:subclass_range value that isn't a declared class.
+        BIND(rid:subclass_range AS ?property)
+        ?entity ?property ?value .
+        FILTER NOT EXISTS { ?value a owl:Class }
+    }
+    UNION
+    {
+        # A rid:subclass_range asserted on something other than an annotation property.
+        BIND(rid:subclass_range AS ?property)
+        ?entity ?property ?value .
+        FILTER NOT EXISTS { ?entity a owl:AnnotationProperty }
+        FILTER(?entity NOT IN (rdfs:label, rdfs:comment, rdfs:seeAlso, rdfs:isDefinedBy, owl:deprecated,
+                               owl:versionInfo, owl:priorVersion, owl:backwardCompatibleWith,
+                               owl:incompatibleWith))
+    }
+}

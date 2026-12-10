@@ -1,0 +1,27 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rid: <http://www.radlex.org/RID/>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that every obsolete class records why it was made obsolete, with at least one obo:IAO_0000231 ("has
+# obsolescence reason") value (issue #40). An obsolete class is one filed, directly or through another obsolete
+# class, under RID15849 ("Obsolete RadLex Term").
+#
+# Run at WARN: a missing reason means the reason is unknown, and many classes obsoleted before #40 have no
+# recorded reason. Every new obsoletion should record one. The goal is a reason for every obsolete class, and then
+# ERROR, but it isn't yet known whether every reason can be determined.
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - The obsolete class.
+# - obo:IAO_0000231.
+# - The empty string.
+#
+SELECT ?entity ?property ?value
+WHERE {
+    ?entity rdfs:subClassOf+ rid:RID15849 .
+    VALUES ?property { obo:IAO_0000231 }
+    FILTER NOT EXISTS { ?entity ?property ?reason }
+    BIND("" AS ?value)
+}

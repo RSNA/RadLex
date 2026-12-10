@@ -268,7 +268,7 @@ The values of `IAO:0000231` are subclasses of `RID51967` obsolescence reason. IA
 | `RID51979` concept split | `IAO:0000229` | it was split into two or more classes |
 
 - Use the most specific reason you know to be true. If in doubt, use the more general one.
-- A class may have more than one reason (e.g. a duplicate whose name was also erroneous), but not both a reason and its parent.
+- A class may have more than one reason (e.g. a duplicate whose name was also erroneous), but not both a reason and one of its ancestors, nor the same reason twice through different properties.
 - Never use `RID51967` obsolescence reason itself. If the reason is unknown, leave `IAO:0000231` out.
 - If no reason fits, propose a new subclass of `RID51967` obsolescence reason in a PR.
 

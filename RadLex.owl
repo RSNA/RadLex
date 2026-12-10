@@ -15,7 +15,7 @@
         <dcterms:description xml:lang="en">The RSNA RadLex® radiology ontology, a set of terms for use in radiology reporting, decision support, data mining, data registries, education, and research.</dcterms:description>
         <dcterms:license rdf:resource="https://www.rsna.org/uploadedFiles/RSNA/Content/Informatics/RadLex_License_Agreement_and_Terms_of_Use_V2_Final.pdf"/>
         <dcterms:title xml:lang="en">RadLex radiology ontology</dcterms:title>
-        <owl:versionInfo>4.4</owl:versionInfo>
+        <owl:versionInfo>4.5-dev</owl:versionInfo>
     </owl:Ontology>
     
 
@@ -37,6 +37,17 @@
         <obo:IAO_0000115 xml:lang="en">Natural-language description of the meaning of a class or property.</obo:IAO_0000115>
         <rdfs:label xml:lang="en">definition</rdfs:label>
         <rdfs:range rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral"/>
+    </owl:AnnotationProperty>
+    
+
+
+    <!-- http://purl.obolibrary.org/obo/IAO_0000231 -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.obolibrary.org/obo/IAO_0000231">
+        <RID:subclass_domain rdf:resource="http://www.radlex.org/RID/RID15849"/>
+        <RID:subclass_range rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <rdfs:comment xml:lang="en">Imported from IAO. RadLex uses a subclass of RID51967 (obsolescence reason) as the value, not one of IAO&apos;s reason individuals, so that reasons can have more specific kinds. Use it only on obsolete classes, and use the most specific reason that is known to be true.</rdfs:comment>
+        <rdfs:label xml:lang="en">has obsolescence reason</rdfs:label>
     </owl:AnnotationProperty>
     
 
@@ -243,6 +254,17 @@
         <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
         <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-08T00:32:18Z</oboInOwl:creation_date>
         <rdfs:label xml:lang="en">subclass domain</rdfs:label>
+    </owl:AnnotationProperty>
+    
+
+
+    <!-- http://www.radlex.org/RID/subclass_range -->
+
+    <owl:AnnotationProperty rdf:about="http://www.radlex.org/RID/subclass_range">
+        <obo:IAO_0000115 xml:lang="en">Limits the values of an annotation property to the given class and its subclasses: every value must be the IRI of that class or of one of its subclasses. Unlike rdfs:range, which applies to the instances of a class, this applies to the classes themselves, for properties whose values are classes. A property with several values must satisfy all of them; to allow any of several classes, use a named class defined as their union (owl:unionOf). A sub-property inherits the values of its super-properties.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <rdfs:label xml:lang="en">subclass range</rdfs:label>
     </owl:AnnotationProperty>
     
 
@@ -1018536,6 +1018558,50 @@ Radiographs and CT scans.—A pulmonary infarct is typically triangular or dome-
     
 
 
+    <!-- http://www.radlex.org/RID/RID51967 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51967">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID0"/>
+        <obo:IAO_0000115 xml:lang="en">The reason a RadLex class was made obsolete. Its subclasses are the kinds of reason, used as values of has obsolescence reason (IAO:0000231) on obsolete classes. Unlike IAO, whose reasons are a fixed set of individuals, RadLex uses classes, so that a reason can have more specific kinds. Use a subclass as the value, never this class itself.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>IAO:0000225</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51967</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">obsolescence reason</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51968 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51968">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <obo:IAO_0000115 xml:lang="en">The class was combined with one or more other classes, and one class was kept for the merged meaning.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>IAO:0000227</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51968</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">concepts merged</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51969 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51969">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51968"/>
+        <obo:IAO_0000115 xml:lang="en">The class had the same meaning as another class, which was kept.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51969</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">duplicate term</rdfs:label>
+    </owl:Class>
+    
+
+
     <!-- http://www.radlex.org/RID/RID5197 -->
 
     <owl:Class rdf:about="http://www.radlex.org/RID/RID5197">
@@ -1018544,6 +1018610,151 @@ Radiographs and CT scans.—A pulmonary infarct is typically triangular or dome-
         <RID:RadLexID xml:lang="en">RID5197</RID:RadLexID>
         <rdfs:label xml:lang="de">Kalkmilchzysten</rdfs:label>
         <rdfs:label xml:lang="en">milk of calcium</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51970 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51970">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51968"/>
+        <obo:IAO_0000115 xml:lang="en">The class&apos;s name was a misspelling of the name of another class with the same meaning, which was kept.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51970</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">misspelled term</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51971 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51971">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51968"/>
+        <obo:IAO_0000115 xml:lang="en">The class&apos;s name was a grammatical variant, such as the plural or the singular, of the name of another class with the same meaning, which was kept.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51971</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">variant word form</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51972 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51972">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <obo:IAO_0000115 xml:lang="en">The class was created in an attempt to structure part of the ontology, but in retrospect did not do a good job.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>IAO:0000103</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51972</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">failed exploratory term</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51973 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51973">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51972"/>
+        <obo:IAO_0000115 xml:lang="en">The class was used as an instance-level slot for a procedure, a pattern RadLex no longer uses.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51973</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">instance-level procedure slot</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51974 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51974">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51969"/>
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51972"/>
+        <obo:IAO_0000115 xml:lang="en">The class modeled a procedure as a procedure step, duplicating a class for the same procedure, which was kept. Use this reason only when such a class exists; procedure steps as such are within RadLex&apos;s scope.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51974</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">procedure duplicated as step</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51975 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51975">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51972"/>
+        <obo:IAO_0000115 xml:lang="en">The class combined two or more entities with &quot;and&quot; or &quot;or&quot; (e.g. &quot;pelvis and hip joints&quot;), which RadLex discourages.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51975</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">conjoined or disjoint term</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51976 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51976">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51972"/>
+        <obo:IAO_0000115 xml:lang="en">The class was a grouping that a restructuring of the hierarchy made unnecessary, e.g. because its subclasses were moved elsewhere or it had only one subclass.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:RadLexID xml:lang="en">RID51976</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">restructured grouping</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51977 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51977">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <obo:IAO_0000115 xml:lang="en">The class was added on the assumption that it represented a real entity, but the entity turned out not to exist, e.g. an anatomical structure named in error.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>OMO:0001002</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51977</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">domain entity does not exist</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51978 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51978">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <obo:IAO_0000115 xml:lang="en">The class was added on the assumption that it was within the scope of RadLex, but it turned out not to be.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>OMO:0001000</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51978</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">out of scope</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://www.radlex.org/RID/RID51979 -->
+
+    <owl:Class rdf:about="http://www.radlex.org/RID/RID51979">
+        <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID51967"/>
+        <obo:IAO_0000115 xml:lang="en">The class was split into two or more classes, to be used instead of it.</obo:IAO_0000115>
+        <oboInOwl:created_by>Jeff Lerman</oboInOwl:created_by>
+        <oboInOwl:creation_date rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-12-10T00:34:44Z</oboInOwl:creation_date>
+        <RID:ExternalRefID>IAO:0000229</RID:ExternalRefID>
+        <RID:RadLexID xml:lang="en">RID51979</RID:RadLexID>
+        <RID:Radlex_version_of_class_change>4.5 new</RID:Radlex_version_of_class_change>
+        <rdfs:label xml:lang="en">concept split</rdfs:label>
     </owl:Class>
     
 

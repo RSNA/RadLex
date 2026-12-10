@@ -8,6 +8,10 @@ ERROR	file:./tests/sparql/robot/live_class_referencing_obsolete_class.rq
 ERROR	file:./tests/sparql/robot/name_with_line_break_or_tab.rq
 ERROR	file:./tests/sparql/robot/value_outside_declared_range.rq
 ERROR	file:./tests/sparql/robot/value_outside_subclass_domain.rq
+ERROR	file:./tests/sparql/robot/value_outside_subclass_range.rq
+ERROR	file:./tests/sparql/robot/obsolescence_reason_too_general.rq
+ERROR	file:./tests/sparql/robot/redundant_obsolescence_reason.rq
+WARN	file:./tests/sparql/robot/obsolete_class_without_obsolescence_reason.rq
 ERROR	file:./tests/sparql/robot/ontology_version_info.rq
 ERROR	file:./tests/sparql/robot/empty_annotation_value.rq
 ERROR	file:./tests/sparql/robot/mismatched_radlexid.rq

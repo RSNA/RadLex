@@ -329,7 +329,7 @@ You don't need to edit the ontology to contribute. [Open an issue](https://githu
 
 Give terms as their RID and label, e.g. `RID58` liver. If no form fits, open a blank issue.
 
-Issues record their kind as a GitHub issue type (Bug, Feature or Task), and their area as labels (e.g. `terms`, `anatomy`, `modeling`, `infrastructure`, `documentation`). The forms set what they can, and curators set the rest when triaging.
+Issues record their kind as a GitHub issue type (Bug, Feature or Task), and their area as labels (e.g. `terms`, `anatomy`, `modeling`, `infrastructure`, `documentation`). The one exception is the `enhancement` label, for an issue that adds to the ontology rather than fixing it, such as new terms, synonyms or translations, without being a new feature. The forms set what they can, and curators set the rest when triaging.
 
 ## Questions and Discussions
 

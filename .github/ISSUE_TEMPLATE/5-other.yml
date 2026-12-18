@@ -1,0 +1,38 @@
+name: Other
+description: Anything that doesn't fit the forms above, such as a problem with radlex.org or BioPortal.
+labels: ["needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a question rather than a problem or a request, please ask in [Q&A](https://github.com/RSNA/RadLex/discussions/categories/q-a).
+        Give any terms as their RID and label, e.g. `RID58 liver`.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What it's about
+      options:
+        - RadLex terms or content
+        - radlex.org
+        - BioPortal
+        - Licensing or use of RadLex
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened or what you need. For a problem, include where you saw it (a URL, a release or a git commit) and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Affected terms
+      description: Optional. One per line, as RID and label.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What you'd like to happen
+      description: Optional.

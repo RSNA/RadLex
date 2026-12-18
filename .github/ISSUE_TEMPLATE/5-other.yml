@@ -36,3 +36,9 @@ body:
     attributes:
       label: What you'd like to happen
       description: Optional.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing a fix
+      options:
+        - label: I'm willing to open a pull request for this ([how to contribute](https://github.com/RSNA/RadLex/blob/main/docs/CONTRIBUTING.md)).

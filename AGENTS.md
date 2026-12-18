@@ -24,6 +24,7 @@ Everything else in the repository supports `RadLex.owl`:
 | `tests/sparql/robot/*.rq` | Custom `robot report` checks, listed in `tests/robot-report-profile.txt`. |
 | `templates/` | ROBOT templates that generated bulk additions, with READMEs explaining them. |
 | `scripts/` | Development and release tools: `doctor.sh`, the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
+| `.github/` | CI workflows, the PR template, and issue forms (`ISSUE_TEMPLATE/`). |
 | `docs/` | Contributing, testing and BioPortal release guides; `docs/changes/` holds committed ROBOT diffs. |
 | `tmp/` | Git-ignored scratch space. |
 
@@ -131,6 +132,7 @@ reference for adding and obsoleting classes. Points agents get wrong:
   Keep shell scripts and the `Makefile` POSIX-portable (macOS ships GNU make 3.81 and BSD tools).
 - Don't commit generated or large artifacts: check outputs, `RadLex-bioportal.owl`,
   compressed copies of `RadLex.owl`, or scratch TSVs. Put scratch files in `tmp/`.
+- When filing an issue, use the headings of the matching form in `.github/ISSUE_TEMPLATE/`.
 - Never merge a PR yourself, and never upload to BioPortal; releases follow
   [docs/BIOPORTAL.md](docs/BIOPORTAL.md) and are done by a person.
 

@@ -126,8 +126,9 @@ Update the settings for these changes made since 4.3:
 | Synonym property | `http://www.radlex.org/RID/Synonym` | `http://www.geneontology.org/formats/oboInOwl#hasExactSynonym` |
 | Obsolete parent | check; the 4.3 page appeared to show a `radlex.org` IRI without `www` | `http://www.radlex.org/RID/RID15849` ("Obsolete RadLex Term") |
 
-The file has no `owl:deprecated`, so the obsolete-parent setting is the only
-way BioPortal marks terms obsolete.
+Every obsolete class also has `owl:deprecated true`, which BioPortal
+recognizes on its own.[^deprecated] Keep the obsolete-parent setting anyway; it
+covers the same classes.
 
 The old instructions said to "match the prefix URL" in the advanced
 options. Nothing in the current file or form corresponds to that, so it can
@@ -190,3 +191,5 @@ These changes are in radlex.org's own code, not this repository:
 - What are the exact 4.3 submission settings, especially the obsolete
   parent IRI? See step 3.
 - Who on the radlex.org side does step 7?
+
+[^deprecated]: In BioPortal's code ([`ncbo/ontologies_linked_data`](https://github.com/ncbo/ontologies_linked_data), as of commit `33fcb69`, December 2026), a class's `obsolete` flag is read from `owl:deprecated` ([`models/class.rb`](https://github.com/ncbo/ontologies_linked_data/blob/33fcb6915856379b9d6dfd0768487fbbff9a5361/lib/ontologies_linked_data/models/class.rb#L61)), and a submission's obsolete property defaults to `owl:deprecated` ([`models/ontology_submission.rb`](https://github.com/ncbo/ontologies_linked_data/blob/33fcb6915856379b9d6dfd0768487fbbff9a5361/lib/ontologies_linked_data/models/ontology_submission.rb#L40)). The obsolete-parent setting works by adding `owl:deprecated true` to every descendant of the parent ([`submission_obsolete_classes.rb`](https://github.com/ncbo/ontologies_linked_data/blob/33fcb6915856379b9d6dfd0768487fbbff9a5361/lib/ontologies_linked_data/services/submission_process/operations/submission_obsolete_classes.rb#L50-L77), [`utils/triples.rb`](https://github.com/ncbo/ontologies_linked_data/blob/33fcb6915856379b9d6dfd0768487fbbff9a5361/lib/ontologies_linked_data/utils/triples.rb#L95-L99)).

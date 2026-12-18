@@ -18,5 +18,6 @@ ERROR	file:./tests/sparql/robot/mismatched_radlexid.rq
 ERROR	file:./tests/sparql/robot/literal_replaced_by_value.rq
 ERROR	file:./tests/sparql/robot/dangling_replaced_by_target.rq
 ERROR	file:./tests/sparql/robot/live_class_under_obsolete_parent.rq
+ERROR	file:./tests/sparql/robot/obsolete_class_deprecation_mismatch.rq
 ERROR	file:./tests/sparql/robot/direct_mapping_term_value.rq
 ERROR	file:./tests/sparql/robot/multiple_labels_per_language.rq

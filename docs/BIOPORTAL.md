@@ -126,8 +126,9 @@ Update the settings for these changes made since 4.3:
 | Synonym property | `http://www.radlex.org/RID/Synonym` | `http://www.geneontology.org/formats/oboInOwl#hasExactSynonym` |
 | Obsolete parent | check; the 4.3 page appeared to show a `radlex.org` IRI without `www` | `http://www.radlex.org/RID/RID15849` ("Obsolete RadLex Term") |
 
-The file has no `owl:deprecated`, so the obsolete-parent setting is the only
-way BioPortal marks terms obsolete.
+Every obsolete class also has `owl:deprecated true`, which BioPortal
+recognizes on its own. Keep the obsolete-parent setting anyway; it covers the
+same classes.
 
 The old instructions said to "match the prefix URL" in the advanced
 options. Nothing in the current file or form corresponds to that, so it can

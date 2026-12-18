@@ -1,0 +1,37 @@
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rid: <http://www.radlex.org/RID/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that owl:deprecated and filing under RID15849 ("Obsolete RadLex Term") agree (issue #82). An obsolete
+# class is one filed, directly or through another obsolete class, under RID15849. Each one must also carry
+# owl:deprecated "true"^^xsd:boolean, so that tools that follow OWL show it as deprecated. Reports:
+# - A direct subclass of RID15849 with no owl:deprecated. A class under another obsolete class without it is
+#   reported by live_class_under_obsolete_parent.rq instead, which names the obsolete parent.
+# - An entity with owl:deprecated that isn't under RID15849, including RID15849 itself. RadLex obsoletes only
+#   classes, so this also catches owl:deprecated on a property or individual.
+# - An owl:deprecated value other than "true"^^xsd:boolean, such as false, "1" or a plain string.
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - The class or other entity.
+# - owl:deprecated.
+# - The owl:deprecated value, or the empty string when the class has none.
+#
+SELECT DISTINCT ?entity ?property ?value
+WHERE {
+    {
+        ?entity rdfs:subClassOf rid:RID15849 .
+        FILTER NOT EXISTS { ?entity owl:deprecated ?_any }
+        BIND("" AS ?value)
+    } UNION {
+        ?entity owl:deprecated ?value .
+        FILTER NOT EXISTS { ?entity rdfs:subClassOf+ rid:RID15849 }
+    } UNION {
+        ?entity owl:deprecated ?value .
+        FILTER(!isLiteral(?value) || datatype(?value) != xsd:boolean || str(?value) != "true")
+    }
+    BIND(owl:deprecated AS ?property)
+}

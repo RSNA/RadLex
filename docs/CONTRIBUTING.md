@@ -333,7 +333,7 @@ Issues record their kind as a GitHub issue type (Bug, Feature or Task), and thei
 
 ## Questions and Discussions
 
-For questions about the contribution process or RadLex scope, open a [GitHub Issue](https://github.com/RSNA/RadLex/issues/new/choose) or contact the RadLex Curators through the RSNA website.
+For questions about RadLex terms, its scope or the contribution process, ask in the [Q&A category of GitHub Discussions](https://github.com/RSNA/RadLex/discussions/categories/q-a). Releases and process changes are posted under [Announcements](https://github.com/RSNA/RadLex/discussions/categories/announcements). Use [an issue](https://github.com/RSNA/RadLex/issues/new/choose) for a problem to fix or a change to make.
 
 ## To-Do
 
@@ -347,4 +347,3 @@ For questions about the contribution process or RadLex scope, open a [GitHub Iss
 * Determine preferred contact methods for the RadLex Curators and the RadLex chair, then update [Questions and Discussions](#questions-and-discussions):
   * RSNA's [RadLex page](https://www.rsna.org/practice-tools/data-tools-and-standards/radlex-radiology-lexicon) lists two feedback addresses: `radlexfeedback@lists.rsna.org` (term comments and suggestions) and `radlex-feedback@lists.rsna.org` (Playbook questions). Does either reach the curators or the chair? Which spelling is correct, and should they be merged?
   * Is that list the address to publish for contribution questions?
-  * Should the repository have its own route for questions, such as GitHub Discussions or a `SUPPORT.md`? The new-issue page already links to radlex.org, BioPortal and RSNA's RadLex page (`.github/ISSUE_TEMPLATE/config.yml`).

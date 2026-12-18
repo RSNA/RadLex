@@ -22,10 +22,10 @@ body:
     validations:
       required: true
   - type: textarea
-    id: practice
+    id: prior-art
     attributes:
-      label: OWL and OBO practice
-      description: Optional. How other ontologies or standards (OBO, IAO, SKOS, SNOMED CT ...) handle this, and whether the proposal loses any expressiveness.
+      label: Prior art and standards
+      description: Optional. How standards and other ontologies or terminologies (e.g. OWL, OBO, SKOS, SNOMED CT, DICOM) handle this, and whether the proposal loses any expressiveness.
   - type: textarea
     id: alternatives
     attributes:

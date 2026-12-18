@@ -1,0 +1,62 @@
+name: Problem with an existing term
+description: A label, synonym, definition, parent or other detail of a RadLex term is wrong or missing, or two terms duplicate each other.
+labels: ["bug", "terms", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve RadLex. You can look terms up at [radlex.org](https://radlex.org/) or on [BioPortal](https://bioportal.bioontology.org/ontologies/RADLEX).
+        Give each term as its RID and label, e.g. `RID58 liver`.
+  - type: textarea
+    id: terms
+    attributes:
+      label: Affected terms
+      description: One per line, as RID and label. For many terms, describe the group and give a count.
+      placeholder: |
+        RID58 liver
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      multiple: true
+      options:
+        - Label or synonym is wrong or misspelled
+        - Synonym, acronym or abbreviation is missing
+        - Definition is wrong, incomplete or missing
+        - Wrong parent (place in the hierarchy)
+        - Duplicate of another term
+        - Term should be made obsolete
+        - Translation (non-English label or synonym)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong
+      description: Quote the current value where you can.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: Optional. The corrected label, definition, parent and so on.
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Optional. A reference that supports the fix, such as an ACR guideline, a RADS document, Terminologia Anatomica or a journal article.
+  - type: input
+    id: seen
+    attributes:
+      label: Where you saw it
+      description: Optional. radlex.org, BioPortal (with the version), or a git commit in this repository.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing a fix
+      options:
+        - label: I'm willing to open a pull request for this ([how to contribute](https://github.com/RSNA/RadLex/blob/main/docs/CONTRIBUTING.md)).

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/RSNA/RadLex/discussions/categories/q-a
+    about: Questions about RadLex terms, scope or how to contribute.
   - name: Look up a RadLex term
     url: https://radlex.org/
     about: Search RadLex terms, their synonyms and definitions.
@@ -8,4 +11,4 @@ contact_links:
     about: Browse releases of RadLex and its mappings to other ontologies.
   - name: About RadLex at RSNA
     url: https://www.rsna.org/practice-tools/data-tools-and-standards/radlex-radiology-lexicon
-    about: General questions about RadLex, its licensing and RSNA's radiology lexicon program.
+    about: RSNA's page on RadLex, its licensing and the radiology lexicon program.

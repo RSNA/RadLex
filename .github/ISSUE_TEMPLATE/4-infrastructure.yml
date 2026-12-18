@@ -1,0 +1,16 @@
+name: Repository, CI or documentation
+description: The checks, Makefile, scripts, release process or documentation in this repository.
+labels: ["infrastructure"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What's wrong or missing. For a failure, give the command, its output and your platform (macOS, Linux or WSL).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Optional.

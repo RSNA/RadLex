@@ -1,0 +1,63 @@
+name: New term, synonym or acronym
+description: Ask for a new RadLex term, or a new synonym, acronym, abbreviation or translation for an existing one.
+labels: ["enhancement", "terms", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping extend RadLex. Please search [radlex.org](https://radlex.org/) or [BioPortal](https://bioportal.bioontology.org/ontologies/RADLEX) first: the term may exist under another name.
+        Give existing terms as their RID and label, e.g. `RID58 liver`.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Search
+      options:
+        - label: I searched RadLex, including synonyms, and didn't find this term.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you're requesting
+      multiple: true
+      options:
+        - New term (class)
+        - Synonym for an existing term
+        - Acronym or abbreviation for an existing term
+        - Translation (non-English label or synonym)
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Terms
+      description: |
+        For each new term: its preferred label, its parent (RID and label), a definition, and any synonyms or acronyms.
+        For a synonym, acronym or translation: the existing term (RID and label), and the text to add (with its language, for a translation).
+        For more than a few terms, attach a spreadsheet or paste a table with one row per term.
+      placeholder: |
+        Label: superficial femoral artery
+        Parent: RID958 common femoral artery
+        Definition: ...
+        Synonyms / acronyms: SFA
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: References for the terms and definitions, such as an ACR guideline, a RADS document, Terminologia Anatomica or a journal article.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Use case
+      description: How the terms will be used, e.g. in structured reports, a RADS system, AI annotation, education or research.
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing the terms
+      options:
+        - label: I'm willing to open a pull request for this ([how to contribute](https://github.com/RSNA/RadLex/blob/main/docs/CONTRIBUTING.md)).

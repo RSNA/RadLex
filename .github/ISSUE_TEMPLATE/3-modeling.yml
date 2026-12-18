@@ -1,0 +1,38 @@
+name: Modeling or policy change
+description: Propose a change to how RadLex models things, such as annotation properties, obsolescence, synonym kinds, language tags or editing policy.
+labels: ["modeling"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For changes that affect many classes or how terms are recorded. Give classes and properties as RID and label, e.g. `RID15849 Obsolete RadLex Term` or `RID:Acronym`.
+        [Editing Conventions](https://github.com/RSNA/RadLex/blob/main/docs/CONTRIBUTING.md#editing-conventions) describes the current modeling.
+  - type: textarea
+    id: current
+    attributes:
+      label: Current modeling
+      description: How RadLex records this today, and what's wrong with it. Give counts, e.g. "838 obsolete classes".
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The change, with an example of a class before and after.
+    validations:
+      required: true
+  - type: textarea
+    id: practice
+    attributes:
+      label: OWL and OBO practice
+      description: Optional. How other ontologies or standards (OBO, IAO, SKOS, SNOMED CT ...) handle this, and whether the proposal loses any expressiveness.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Optional. Classes or properties affected (with counts), new checks needed, and effects on users of RadLex, such as BioPortal, radlex.org or downstream tools.

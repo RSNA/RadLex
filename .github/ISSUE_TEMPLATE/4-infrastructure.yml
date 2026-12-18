@@ -1,6 +1,6 @@
 name: Repository, CI or documentation
 description: The checks, Makefile, scripts, release process or documentation in this repository.
-labels: ["infrastructure"]
+labels: ["needs triage"]
 body:
   - type: textarea
     id: problem

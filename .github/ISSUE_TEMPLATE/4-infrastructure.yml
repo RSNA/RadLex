@@ -2,6 +2,19 @@ name: Repository, CI or documentation
 description: The checks, Makefile, scripts, release process or documentation in this repository.
 labels: ["needs triage"]
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Checks and CI
+        - Makefile and scripts
+        - Releases
+        - Documentation
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:

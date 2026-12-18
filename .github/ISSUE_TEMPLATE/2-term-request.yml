@@ -1,6 +1,7 @@
 name: New term, synonym or acronym
 description: Ask for a new RadLex term, or a new synonym, acronym, abbreviation or translation for an existing one.
-labels: ["enhancement", "terms", "needs triage"]
+type: Feature
+labels: ["terms", "needs triage"]
 body:
   - type: markdown
     attributes:

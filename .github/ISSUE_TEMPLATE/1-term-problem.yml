@@ -1,6 +1,7 @@
 name: Problem with an existing term
 description: A label, synonym, definition, parent or other detail of a RadLex term is wrong or missing, or two terms duplicate each other.
-labels: ["bug", "terms", "needs triage"]
+type: Bug
+labels: ["terms", "needs triage"]
 body:
   - type: markdown
     attributes:

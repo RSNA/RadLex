@@ -49,6 +49,33 @@ test-report: robot  ## Run the SPARQL-query-based checks (see robot-report.tsv)
 	tests/scripts/robot-report-tests.sh
 
 ################################################################################
+# BUILD
+################################################################################
+
+# The file curators edit, and the release artifact built from it (#87). The artifact goes to build/ (git-ignored),
+# never to the repository root, where RadLex.owl is still the edit file.
+EDIT_FILE ?= RadLex.owl
+BUILD_DIR := build
+BUILD_OWL := $(BUILD_DIR)/RadLex.owl
+
+.DELETE_ON_ERROR:
+
+.PHONY: build
+build: $(BUILD_OWL).gz  ## Build the release artifact from EDIT_FILE: build/RadLex.owl and build/RadLex.owl.gz
+
+# scripts/build.sh writes both files, the .gz last. A build that fails or is interrupted part way therefore leaves no
+# new .gz, and the next `make build` runs again; .DELETE_ON_ERROR removes a partly written .gz. The artifact is rebuilt
+# when the edit file, the build script or the installed ROBOT changes. install-robot.sh rewrites $(ROBOT_DIR)/VERSION
+# only when it installs a different version, so that file's time stamp marks a ROBOT change; the rule for it runs the
+# installer when the file is missing or the pinned version in install-robot.sh has changed. `robot` (order-only, as
+# installing it must not make the artifact out of date) still reinstalls a ROBOT whose files were removed.
+$(BUILD_OWL).gz: $(EDIT_FILE) scripts/build.sh $(ROBOT_DIR)/VERSION | robot
+	scripts/build.sh $(EDIT_FILE) $(BUILD_DIR)
+
+$(ROBOT_DIR)/VERSION: tests/scripts/install-robot.sh
+	@tests/scripts/install-robot.sh
+
+################################################################################
 # REVIEW
 ################################################################################
 
@@ -97,9 +124,10 @@ next-rid:  ## Print the next free RID: one above the highest on BASE (default ma
 ################################################################################
 
 .PHONY: clean
-clean:  ## Remove the check outputs and the copies of RadLex.owl in tmp/ (all git-ignored)
+clean:  ## Remove the check outputs, build/, and the copies of RadLex.owl in tmp/ (all git-ignored)
 	rm -f unsatisfiable-explanation.owl dl-profile-report.txt robot-report.tsv \
 		$(BASE_OWL) tmp/RadLex-roundtrip.owl
+	rm -rf $(BUILD_DIR)
 
 # See https://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 .PHONY: help

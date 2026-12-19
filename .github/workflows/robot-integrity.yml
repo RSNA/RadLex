@@ -83,3 +83,16 @@ jobs:
           name: robot-report
           path: robot-report.tsv
           if-no-files-found: ignore
+
+      # Build the release artifact, so a change that breaks the build fails here rather than at release time.
+      - name: Build the release artifact
+        run: make build
+
+      - name: Upload the release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: RadLex.owl.gz
+          path: build/RadLex.owl.gz
+          # Already gzipped.
+          compression-level: 0
+          retention-days: 14

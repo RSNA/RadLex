@@ -36,7 +36,7 @@ WHERE {
     ?entity ?property ?value .
     FILTER(isLiteral(?value) && ?property != owl:annotatedTarget)
     # In prose properties, treat each allowed line break as a single space before checking.
-    BIND(IF(?property IN (obo:IAO_0000115, rid:Comment, rdfs:comment),
+    BIND(IF(?property IN (obo:IAO_0000115, rdfs:comment),
             REPLACE(STR(?value), "(?<=\\S)\\n\\n? *(?=\\S)", " "),
             STR(?value)) AS ?text)
     FILTER REGEX(?text, "^\\s|\\s+$|(?<!\\.)\\s\\s|[\\x{00A0}\\x{2007}\\x{202F}\\x{FEFF}]")

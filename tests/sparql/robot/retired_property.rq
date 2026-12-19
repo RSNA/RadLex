@@ -1,0 +1,24 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rid: <http://www.radlex.org/RID/>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that no retired property is used or declared again. A retired property was merged into another one and
+# its declaration removed from RadLex.owl; it is listed here so that it is not reinstated, e.g. by an editor
+# re-creating it in Protégé or by a merge from an old branch. To retire another property, add it to the
+# VALUES list, with the property that replaces it in the comment.
+#
+#   rid:Comment  ->  rdfs:comment  (issue #38)
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - The entity carrying the value, or the retired property itself if it is declared.
+# - The retired property, or rdf:type for a declaration.
+# - The value, or the declared type.
+#
+SELECT ?entity ?property ?value
+WHERE {
+    VALUES ?retired { rid:Comment }
+    ?entity ?property ?value .
+    FILTER(?property = ?retired || (?entity = ?retired && ?property = rdf:type))
+}

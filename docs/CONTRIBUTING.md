@@ -232,7 +232,7 @@ Give each new class:
 
 RadLex never deletes a class or reuses its RID. When a term should no longer be used (for example, it duplicates another term or is erroneous), it is *obsoleted*: moved under `RID15849` ("Obsolete RadLex Term"), which tools and the CI checks treat as retired. RadLex does not use `owl:deprecated`.
 
-A term that is merely *medically* outdated is not necessarily a candidate: it may be kept as a live term, with an `RID:Comment` noting its status.
+A term that is merely *medically* outdated is not necessarily a candidate: it may be kept as a live term, with an `rdfs:comment` noting its status.
 
 To obsolete a class:
 
@@ -240,7 +240,7 @@ To obsolete a class:
 2. **Keep its identity.** Leave its IRI and `RID:RadLexID` unchanged.
 3. **Record its name.** Add `RID:Preferred_Name_for_Obsolete` with the term's preferred name, and keep its `rdfs:label` value(s). CI fails if an obsolete class has no English label.
 4. **Point to its replacement**, if there is one: add `RID:Replaced_by`, referencing the live class to use instead.
-5. **Record why.** Add `IAO:0000231` ("has obsolescence reason") with a reason class as its value (see [Obsolescence reasons](#obsolescence-reasons) below). Put any further explanation in an `RID:Comment`, but name the replacement with `RID:Replaced_by`, not in the comment.
+5. **Record why.** Add `IAO:0000231` ("has obsolescence reason") with a reason class as its value (see [Obsolescence reasons](#obsolescence-reasons) below). Put any further explanation in an `rdfs:comment`, but name the replacement with `RID:Replaced_by`, not in the comment.
 6. **Handle its subclasses.** Every subclass of an obsolete class is itself obsolete. Before obsoleting a class, re-parent any subclasses that should stay live.
 7. **Re-point references.** Any live class whose axioms name the obsoleted class must be updated to name its replacement instead; CI fails otherwise. In Protégé, the class's **Usage** view lists these references.
 

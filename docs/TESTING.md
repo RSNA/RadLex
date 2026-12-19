@@ -19,6 +19,9 @@ The workflow:
    (`make test-reason`, which runs `tests/scripts/robot-check.sh`).
 3. Runs SPARQL-query-based checks (`make test-report`, which runs
    `tests/scripts/robot-report-tests.sh`).
+4. Builds the release artifact (`make build`; see
+   [The release artifact](#the-release-artifact)) and uploads
+   `build/RadLex.owl.gz` as the `RadLex.owl.gz` artifact, kept for 14 days.
 
 If either check fails, the workflow run is marked failed and the relevant
 output is uploaded as a build artifact:
@@ -47,6 +50,22 @@ and can be started by hand from the repository's **Actions** tab. On each
 platform, `tests/scripts/makefile-test.sh` runs every `make` target and checks
 what it produces; macOS and WSL also run `make test`. The script changes the
 clone's git config, so run it only in a throwaway clone.
+
+### The release artifact
+
+`make build` runs `scripts/build.sh`, which builds the file a release
+publishes, `build/RadLex.owl` (RDF/XML), and a gzipped copy,
+`build/RadLex.owl.gz`. The `build/` directory is git-ignored. The build reads `EDIT_FILE`, which is `RadLex.owl` for now; it
+will become the OWL Functional Syntax edit file
+([#87](https://github.com/RSNA/RadLex/issues/87)).
+
+For now the build only converts the edit file to RDF/XML and compresses it,
+so the artifact has the same axioms as the edit file. It doesn't run the
+checks; `make test` does. Steps that change the release, such as adding
+inferred subclass axioms or removing hierarchy shortcuts, will go in
+`scripts/build.sh` once decided. `make build` does nothing if the artifact is
+newer than the edit file, `scripts/build.sh` and the installed ROBOT.
+`make clean` removes `build/`.
 
 ## Running the tests locally
 

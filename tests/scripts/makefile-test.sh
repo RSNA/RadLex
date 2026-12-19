@@ -56,6 +56,25 @@ make diff BASE="$BASE"
 out="docs/changes/$branch.md"
 [ -s "$out" ] || fail "make diff didn't write $out"
 
+step "make build"
+make build
+[ -s build/RadLex.owl ] || fail "make build didn't write build/RadLex.owl"
+gzip -t build/RadLex.owl.gz || fail "build/RadLex.owl.gz isn't a valid gzip file"
+# The build adds no axioms (Makefile), so the artifact must match the edit file.
+identical=$(tests/scripts/.robot/robot diff --left RadLex.owl --right build/RadLex.owl | head -n 1)
+[ "$identical" = "Ontologies are identical" ] || fail "build/RadLex.owl differs from RadLex.owl: $identical"
+# An up-to-date artifact must not be rebuilt. (The output is captured first: with pipefail, `make | grep -q` fails
+# whenever grep matches, because grep exits early and make gets SIGPIPE.)
+out=$(make build 2>&1)
+if grep -q 'scripts/build.sh' <<<"$out"; then
+  fail "make build rebuilt an up-to-date artifact"
+fi
+# A newly installed ROBOT (install-robot.sh rewrites VERSION) must rebuild it.
+sleep 1
+touch tests/scripts/.robot/VERSION
+out=$(make build 2>&1)
+grep -q 'scripts/build.sh' <<<"$out" || fail "make build didn't rebuild after a ROBOT change"
+
 step "make roundtrip"
 make roundtrip
 
@@ -74,7 +93,7 @@ mkdir -p tmp
 touch unsatisfiable-explanation.owl dl-profile-report.txt robot-report.tsv
 make clean BASE="$BASE"
 for f in unsatisfiable-explanation.owl dl-profile-report.txt robot-report.tsv \
-  "tmp/RadLex-${BASE//\//-}.owl" tmp/RadLex-roundtrip.owl; do
+  "tmp/RadLex-${BASE//\//-}.owl" tmp/RadLex-roundtrip.owl build; do
   [ ! -e "$f" ] || fail "make clean left $f"
 done
 

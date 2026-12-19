@@ -23,8 +23,9 @@ Everything else in the repository supports `RadLex.owl`:
 | `tests/scripts/` | ROBOT install and check scripts, run by CI and locally. |
 | `tests/sparql/robot/*.rq` | Custom `robot report` checks, listed in `tests/robot-report-profile.txt`. |
 | `templates/` | ROBOT templates that generated bulk additions, with READMEs explaining them. |
-| `scripts/` | Development and release tools: `doctor.sh`, the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
+| `scripts/` | Development and release tools: `doctor.sh`, `build.sh` (`make build`), the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
 | `docs/` | Contributing, testing and BioPortal release guides; `docs/changes/` holds committed ROBOT diffs. |
+| `build/` | Git-ignored output of `make build`: the release artifact. |
 | `tmp/` | Git-ignored scratch space. |
 
 ## Commands
@@ -38,10 +39,11 @@ make doctor          # check the tools and setup, and say what's missing
 make test            # both CI checks: test-reason + test-report
 make test-reason     # ELK reasoner + OWL 2 DL profile check (tests/scripts/robot-check.sh)
 make test-report     # SPARQL checks -> robot-report.tsv (tests/scripts/robot-report-tests.sh)
+make build           # release artifact -> build/RadLex.owl and build/RadLex.owl.gz (git-ignored)
 make diff            # ROBOT diff of RadLex.owl against main -> docs/changes/<branch>.md
 make roundtrip       # count lines a ROBOT re-save would change (re-serialization noise)
 make next-rid        # next free RID above the highest on main or in the working copy
-make clean           # remove check outputs and tmp/ copies of RadLex.owl
+make clean           # remove check outputs, build/ and tmp/ copies of RadLex.owl
 ```
 
 Both checks must pass before a PR can merge. ROBOT needs several GB of memory for this
@@ -129,8 +131,8 @@ reference for adding and obsoleting classes. Points agents get wrong:
   **Makefile** workflow on macOS, WSL and Linux. Update `tests/scripts/makefile-test.sh`
   for new or changed targets, and run it only in a throwaway clone (it changes git config).
   Keep shell scripts and the `Makefile` POSIX-portable (macOS ships GNU make 3.81 and BSD tools).
-- Don't commit generated or large artifacts: check outputs, `RadLex-bioportal.owl`,
-  compressed copies of `RadLex.owl`, or scratch TSVs. Put scratch files in `tmp/`.
+- Don't commit generated or large artifacts: check outputs, `build/`,
+  `RadLex-bioportal.owl`, compressed copies of `RadLex.owl`, or scratch TSVs. Put scratch files in `tmp/`.
 - Never merge a PR yourself, and never upload to BioPortal; releases follow
   [docs/BIOPORTAL.md](docs/BIOPORTAL.md) and are done by a person.
 

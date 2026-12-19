@@ -130,6 +130,22 @@ which terms triggered which violation.
    [`tests/sparql/robot/leading_trailing_multi_whitespace.rq`](../tests/sparql/robot/leading_trailing_multi_whitespace.rq)
    for a working example.
 
+   **Watch variable scope in `{ }` groups.** SPARQL evaluates each `{ ... }`
+   group, including each branch of a `UNION` and each `OPTIONAL`, on its own
+   before joining it with the rest of the query. A `BIND` or `FILTER` inside a
+   group can see only variables bound inside that group, not ones bound
+   outside it, e.g. by a `VALUES` block at the top of the `WHERE`. So in
+
+   ```sparql
+   VALUES ?p { rid:Comment }
+   { BIND(?p AS ?property) ?entity ?property ?value . } UNION { ... }
+   ```
+
+   `?p` is still unbound when the `BIND` runs, `?property` stays unbound, and
+   the branch matches every triple in the ontology. (A `FILTER(?property = ?p)`
+   there instead matches nothing.) Keep the `BIND` or `FILTER` in the same
+   group as the variables it uses, or avoid the nested group.
+
 3. **Reference it from the profile.** Add a line to
    [`tests/robot-report-profile.txt`](../tests/robot-report-profile.txt) with
    the severity level, a tab, then `file:` followed by the query's path
@@ -145,4 +161,8 @@ which terms triggered which violation.
 
 4. **Run it locally** with `tests/scripts/robot-report-tests.sh` to confirm
    the check behaves as expected — check `robot-report.tsv` for the results —
-   before pushing.
+   before pushing. Also run it on a file that should fail (e.g. a copy of
+   `RadLex.owl` from before your fix, with
+   `robot query --input <file> --query <check>.rq out.tsv`) and confirm it
+   reports what you expect. A query with a mistake like the one above runs
+   without error; it just matches nothing, or everything.

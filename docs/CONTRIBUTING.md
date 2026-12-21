@@ -319,9 +319,23 @@ Releases are made from the `main` branch:
    1. **Push a git tag** against the `main` branch. The tag should be just the version number, e.g. `4.4`.  
    2. **Create a Release** against that tag. In GitHub, that is done at [https://github.com/RSNA/RadLex/releases/new](https://github.com/RSNA/RadLex/releases/new). (creation of the tag can be simultaneous with the release-creation, in that interface)
 
+## Reporting Problems and Requesting Terms
+
+You don't need to edit the ontology to contribute. [Open an issue](https://github.com/RSNA/RadLex/issues/new/choose) and pick the form that fits:
+
+* **Problem with an existing term**: a wrong or missing label, synonym, definition or parent, or a duplicate term
+* **New term, synonym or acronym**: including translations
+* **Modeling or policy change**: how RadLex records things, across many classes
+* **Repository, CI or documentation**: the checks, `Makefile`, scripts or docs
+* **Other**: anything else, such as a problem with radlex.org or BioPortal
+
+Give terms as their RID and label, e.g. `RID58` liver.
+
+Issues record their kind as a GitHub issue type (Bug, Feature or Task), and their area as labels (e.g. `terms`, `anatomy`, `modeling`, `infrastructure`, `documentation`). The one exception is the `enhancement` label, for an issue that adds to the ontology rather than fixing it, such as new terms, synonyms or translations, without being a new feature. The forms set what they can, and curators set the rest when triaging.
+
 ## Questions and Discussions
 
-For questions about the contribution process or RadLex scope, open a [GitHub Issue](https://github.com/RSNA/RadLex/issues) or contact the RadLex Curators through the RSNA website.
+For questions about RadLex terms, its scope or the contribution process, ask in the [Q&A category of GitHub Discussions](https://github.com/RSNA/RadLex/discussions/categories/q-a). Releases and process changes are posted under [Announcements](https://github.com/RSNA/RadLex/discussions/categories/announcements). Use [an issue](https://github.com/RSNA/RadLex/issues/new/choose) for a problem to fix or a change to make.
 
 ## To-Do
 
@@ -335,4 +349,3 @@ For questions about the contribution process or RadLex scope, open a [GitHub Iss
 * Determine preferred contact methods for the RadLex Curators and the RadLex chair, then update [Questions and Discussions](#questions-and-discussions):
   * RSNA's [RadLex page](https://www.rsna.org/practice-tools/data-tools-and-standards/radlex-radiology-lexicon) lists two feedback addresses: `radlexfeedback@lists.rsna.org` (term comments and suggestions) and `radlex-feedback@lists.rsna.org` (Playbook questions). Does either reach the curators or the chair? Which spelling is correct, and should they be merged?
   * Is that list the address to publish for contribution questions?
-  * Should the repository have its own route, such as enabling GitHub Discussions, or adding a `SUPPORT.md` (which GitHub links from the new-issue page)?

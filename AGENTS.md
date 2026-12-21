@@ -91,11 +91,10 @@ reference for adding and obsoleting classes. Points agents get wrong:
   but the ontology IRI is `http://radlex.org/RID/RadLex.owl`, without `www`.
 - **Never delete a class**; obsolete it, as described in
   [Obsoleting a Class](docs/CONTRIBUTING.md#obsoleting-a-class). Today that means
-  moving it under `RID15849` ("Obsolete RadLex Term"); RadLex does **not** yet use
-  `owl:deprecated`, so don't add it unless the task asks for it. RadLex will probably
-  adopt it, and other OWL and OBO obsoletion practice, later. Even then, `RID15849`
-  will stay the single parent of every obsolete class, so that obsolete classes don't
-  land at the root of browsers.
+  moving it under `RID15849` ("Obsolete RadLex Term") **and** adding
+  `owl:deprecated "true"^^xsd:boolean`; CI requires the two to agree. `RID15849` stays
+  the single parent of every obsolete class, so that obsolete classes don't land at the
+  root of browsers, even though OBO practice removes the parents of obsolete classes.
 - **Record the obsolescence reason** with `IAO:0000231`. Its value is a reason *class*
   under `RID51967` (obsolescence reason), not one of IAO's reason
   individuals and not free text (`RID:subclass_range` enforces this). Never use `RID51967`

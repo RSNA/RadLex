@@ -8,6 +8,9 @@
 # Scratch / working files
 tmp/
 
+# Release artifact (make build)
+build/
+
 # Archives
 *.zip
 

@@ -15,7 +15,7 @@ PREFIX rid: <http://www.radlex.org/RID/>
 #
 SELECT ?entity ?property ?value
 WHERE {
-    VALUES ?name_property {rid:mapping_term rid:UMLS_Term rid:Preferred_Name_for_Obsolete} .
+    VALUES ?name_property {rid:mapping_term rid:UMLS_Term} .
     ?property rdfs:subPropertyOf* ?name_property .
     ?entity ?property ?value .
     FILTER(REGEX(STR(?value), "[\\r\\n\\t]"))

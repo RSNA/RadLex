@@ -1,0 +1,51 @@
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that the English label of every obsolete class tells it apart from other classes of the same name, as
+# "Obsoleting a Class" in docs/CONTRIBUTING.md describes. A class's name is its English label, ignoring case and
+# any " (obsolete)" or " (obsolete RIDnnnnn)" suffix. Obsolete classes are recognized by owl:deprecated, which
+# obsolete_class_deprecation_mismatch.rq and live_class_under_obsolete_parent.rq keep in step with RID15849
+# ("Obsolete RadLex Term").
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - The obsolete class.
+# - rdfs:label.
+# - Its English label, which has one of these problems:
+#   - No suffix, though a live class has the same name.
+#   - No " (obsolete RIDnnnnn)" suffix, though another obsolete class has the same name.
+#   - A RID in its suffix that isn't the class's own.
+#
+SELECT DISTINCT ?entity ?property ?value
+WHERE {
+    VALUES ?property { rdfs:label }
+    {
+        # Names shared by two or more classes, at least one of them obsolete. Grouping first keeps the query fast:
+        # comparing every obsolete class with every other class directly takes minutes.
+        {
+            SELECT ?name (SUM(?is_obsolete) AS ?obsolete_count)
+            WHERE {
+                ?class a owl:Class ; rdfs:label ?label .
+                FILTER(LANG(?label) = "en")
+                OPTIONAL { ?class owl:deprecated ?deprecated }
+                BIND(IF(BOUND(?deprecated), 1, 0) AS ?is_obsolete)
+                BIND(LCASE(REPLACE(STR(?label), " \\(obsolete( RID[0-9]+)?\\)$", "")) AS ?name)
+            }
+            GROUP BY ?name
+            HAVING (COUNT(*) > 1 && SUM(?is_obsolete) > 0)
+        }
+        ?entity owl:deprecated "true"^^xsd:boolean ; rdfs:label ?value .
+        FILTER(LANG(?value) = "en")
+        FILTER(LCASE(REPLACE(STR(?value), " \\(obsolete( RID[0-9]+)?\\)$", "")) = ?name)
+        FILTER(IF(?obsolete_count > 1,
+                  !REGEX(STR(?value), " \\(obsolete RID[0-9]+\\)$"),
+                  !REGEX(STR(?value), " \\(obsolete( RID[0-9]+)?\\)$")))
+    } UNION {
+        ?entity owl:deprecated "true"^^xsd:boolean ; rdfs:label ?value .
+        FILTER(LANG(?value) = "en" && REGEX(STR(?value), " \\(obsolete RID[0-9]+\\)$"))
+        FILTER(!STRENDS(STR(?value), CONCAT(" (obsolete ", REPLACE(STR(?entity), "^.*/", ""), ")")))
+    }
+}

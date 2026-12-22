@@ -11,7 +11,7 @@ PREFIX rid: <http://www.radlex.org/RID/>
 # VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
 # - The obsolete class.
 # - rdfs:label.
-# - Its rid:Preferred_Name_for_Obsolete, the name to use, or the empty string when it has none.
+# - The empty string, since there is no label to show.
 #
 SELECT ?entity ?property ?value
 WHERE {

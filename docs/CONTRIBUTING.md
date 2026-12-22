@@ -239,7 +239,11 @@ To obsolete a class:
 1. **Replace its parents.** Remove its existing `rdfs:subClassOf` parents and all of its logical axioms (e.g. `some` restrictions), and make it a direct subclass of `RID15849`.
 2. **Keep its identity.** Leave its IRI and `RID:RadLexID` unchanged.
 3. **Mark it deprecated.** Add the annotation `owl:deprecated` with the value `true`, typed `xsd:boolean` (not the string "true"). CI fails if an obsolete class lacks it, or if a class has it without being under `RID15849`.
-4. **Record its name.** Add `RID:Preferred_Name_for_Obsolete` with the term's preferred name, and keep its `rdfs:label` value(s). CI fails if an obsolete class has no English label.
+4. **Keep its name.** Keep its `rdfs:label` value(s), but if another class has the same name, add a suffix to its English label so that the two can be told apart. Compare English labels ignoring case and any suffix already added:
+   * **Only live classes have the same name:** add " (obsolete)", e.g. `cricopharyngeus (obsolete)`.
+   * **Another obsolete class has the same name**, whether or not a live class does too: give every one of those obsolete classes the suffix " (obsolete RIDnnnnn)" with its own RID, e.g. `bronchoalveolar cell carcinoma (obsolete RID34654)`. Relabel the ones that were already obsolete, replacing any " (obsolete)" suffix.
+
+   Never change the live class's label. CI fails if an obsolete class has no English label, or if its suffix is missing or wrong.
 5. **Point to its replacement**, if there is one: add `RID:Replaced_by`, referencing the live class to use instead.
 6. **Record why.** Add `IAO:0000231` ("has obsolescence reason") with a reason class as its value (see [Obsolescence reasons](#obsolescence-reasons) below). Put any further explanation in an `RID:Comment`, but name the replacement with `RID:Replaced_by`, not in the comment.
 7. **Handle its subclasses.** Every subclass of an obsolete class is itself obsolete, and needs `owl:deprecated` too; CI fails otherwise. Before obsoleting a class, re-parent any subclasses that should stay live.

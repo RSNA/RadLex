@@ -35,10 +35,10 @@ body:
         For a synonym, acronym or translation: the existing term (RID and label), and the text to add (with its language, for a translation).
         For more than a few terms, attach a spreadsheet or paste a table with one row per term.
       placeholder: |
-        Label: superficial femoral artery
-        Parent: RID958 common femoral artery
+        Label: hepatocellular carcinoma
+        Parent: RID4247 carcinoma
         Definition: ...
-        Synonyms / acronyms: SFA
+        Synonyms / acronyms: hepatoma, HCC
     validations:
       required: true
   - type: textarea

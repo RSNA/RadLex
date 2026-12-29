@@ -23,12 +23,8 @@ Everything else in the repository supports `RadLex.owl`:
 | `tests/scripts/` | ROBOT install and check scripts, run by CI and locally. |
 | `tests/sparql/robot/*.rq` | Custom `robot report` checks, listed in `tests/robot-report-profile.txt`. |
 | `templates/` | ROBOT templates that generated bulk additions, with READMEs explaining them. |
-<<<<<<< HEAD
 | `scripts/` | Development and release tools: `doctor.sh`, `build.sh` (`make build`), the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
-=======
-| `scripts/` | Development and release tools: `doctor.sh`, the `robot-git-diff` driver, `punning-tool/` for BioPortal. |
 | `.github/` | CI workflows, the PR template, and issue forms (`ISSUE_TEMPLATE/`). |
->>>>>>> 9fb1dc2 (Add GitHub issue forms)
 | `docs/` | Contributing, testing and BioPortal release guides; `docs/changes/` holds committed ROBOT diffs. |
 | `build/` | Git-ignored output of `make build`: the release artifact. |
 | `tmp/` | Git-ignored scratch space. |

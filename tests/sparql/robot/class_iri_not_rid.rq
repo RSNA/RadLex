@@ -1,0 +1,32 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+#
+# Part of the RadLex ontology SPARQL test suite. Bindings to this query represent violations of the test.
+#
+# Test that every live RadLex class has an IRI of the form http://www.radlex.org/RID/RID<digits>. Meaning belongs in
+# rdfs:label, not in the IRI. mismatched_radlexid.rq then checks that rid:RadLexID agrees with the IRI.
+#
+# Scope: classes with an IRI on radlex.org, with or without "www", so that a class created under the ontology's own
+# IRI (http://radlex.org/RID/RadLex.owl, no "www") is caught. Classes from other ontologies keep their own IRIs.
+#
+# Deprecated classes are exempt: an IRI is never changed, so a class with a malformed one is made obsolete instead,
+# as RadLex_term and Non-RadLex_term were (#14). obsolete_class_deprecation_mismatch.rq checks that a deprecated class
+# is filed under RID15849 ("Obsolete RadLex Term").
+#
+# VIOLATIONS will be bindings that have, on ?entity, ?property, and ?value respectively:
+# - The class whose IRI is not a RID IRI.
+# - rdf:type.
+# - owl:Class.
+#
+SELECT ?entity ?property ?value
+WHERE {
+    BIND(rdf:type AS ?property)
+    BIND(owl:Class AS ?value)
+    ?entity a owl:Class .
+    FILTER(isIRI(?entity))
+    FILTER(REGEX(STR(?entity), "^https?://(www\\.)?radlex\\.org/", "i"))
+    FILTER(!REGEX(STR(?entity), "^http://www\\.radlex\\.org/RID/RID[0-9]+$"))
+    FILTER NOT EXISTS { ?entity owl:deprecated "true"^^xsd:boolean }
+}

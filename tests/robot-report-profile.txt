@@ -15,6 +15,7 @@ ERROR	file:./tests/sparql/robot/redundant_obsolescence_reason.rq
 WARN	file:./tests/sparql/robot/obsolete_class_without_obsolescence_reason.rq
 ERROR	file:./tests/sparql/robot/ontology_version_info.rq
 ERROR	file:./tests/sparql/robot/empty_annotation_value.rq
+ERROR	file:./tests/sparql/robot/class_iri_not_rid.rq
 ERROR	file:./tests/sparql/robot/mismatched_radlexid.rq
 ERROR	file:./tests/sparql/robot/literal_replaced_by_value.rq
 ERROR	file:./tests/sparql/robot/dangling_replaced_by_target.rq

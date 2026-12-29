@@ -1497,6 +1497,7 @@
 
     <owl:Class rdf:about="http://www.radlex.org/RID/Non-RadLex_term">
         <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID15849"/>
+        <obo:IAO_0000231 rdf:resource="http://www.radlex.org/RID/RID51976"/>
         <RID:Radlex_version_of_class_change>4.5 obs</RID:Radlex_version_of_class_change>
         <rdfs:label xml:lang="en">Non-RadLex term</rdfs:label>
         <owl:deprecated rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:deprecated>
@@ -1123383,6 +1123384,7 @@ duplicate of RID9802</rdfs:comment>
 
     <owl:Class rdf:about="http://www.radlex.org/RID/RadLex_term">
         <rdfs:subClassOf rdf:resource="http://www.radlex.org/RID/RID15849"/>
+        <obo:IAO_0000231 rdf:resource="http://www.radlex.org/RID/RID51976"/>
         <RID:RadLexID>RadLex term</RID:RadLexID>
         <RID:Radlex_version_of_class_change>4.5 obs</RID:Radlex_version_of_class_change>
         <rdfs:label xml:lang="en">RadLex term</rdfs:label>

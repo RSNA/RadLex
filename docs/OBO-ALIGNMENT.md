@@ -181,6 +181,8 @@ This is RadLex's own policy. We found no OBO rule for converting xrefs to SKOS, 
 
 Editors add mappings in Protégé, as annotations whose value is a CURIE. The build does the rest.
 
+**Values are CURIEs in the edit file, for `hasDbXref` and all the SKOS mapping relations.** They are plain text, such as `"UBERON:0035933"`, with no language tag. Using one format means that editors can change a value from one property to another without rewriting it. In the release, `hasDbXref` values stay as CURIEs, which is the OBO convention, and SKOS values become IRIs. RadLex should not declare an `rdfs:range` on these properties, since the value type differs between the two files.
+
 | Step | Example |
 |---|---|
 | 1. An editor adds a mapping | `skos:exactMatch "UBERON:0035933"` |

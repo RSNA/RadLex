@@ -1,0 +1,353 @@
+# RadLex alignment with OBO, BFO and RO
+
+**Status:** Draft for discussion by the RadLex maintainers
+**Last updated:** 2026-12-28
+
+## Purpose
+
+This document proposes how RadLex can become more interoperable with other biomedical ontologies, particularly those that follow [OBO Foundry](https://obofoundry.org/) conventions. It answers four questions:
+
+1. How should RadLex refer to upper-level classes, such as those in BFO?
+2. How should RadLex handle domain concepts, such as anatomical structures, that OBO ontologies also model?
+3. How should RadLex refer to shared relations, such as `part of` from RO?
+4. What should RadLex IRIs look like?
+
+**This is not a commitment to join the OBO Foundry.** The aim is compatibility. Membership would be a separate decision, discussed under [If RadLex later joins OBO](#if-radlex-later-joins-obo).
+
+## Why align with OBO
+
+**OBO ontologies already cover much of the ground RadLex touches.** RadLex can link to that work, or learn from it, instead of modeling the same things independently:
+
+| RadLex area | Relevant OBO ontologies |
+|---|---|
+| Anatomy | Uberon |
+| Diseases | Mondo, Human Disease Ontology (DOID) |
+| Clinical and imaging findings | Human Phenotype Ontology (HPO) |
+| Descriptors, such as shape, size and texture | Phenotype and Trait Ontology (PATO) |
+| Procedures and imaging methods | Medical Action Ontology (MAxO), Ontology for Biomedical Investigations (OBI), Biological Imaging Methods Ontology (FBbi) |
+| Contrast agents and other substances | ChEBI |
+| Units of measurement | Units of Measurement Ontology (UO) |
+| Reports and their parts | Information Artifact Ontology (IAO) |
+
+Coverage and level of detail will vary, and few of these were designed for radiology. Each area needs its own review, and RadLex should keep its own terms where they serve radiology better.
+
+Alignment also offers other benefits:
+
+- **A head start on anatomy.** RadLex anatomy appears to derive partly from the Foundational Model of Anatomy (FMA). Uberon has FMA cross-references on thousands of its terms, which could help map RadLex to it.
+- **Easier data integration.** Shared terms and relations make it simpler to connect imaging data with disease, phenotype and genomic data annotated with OBO ontologies.
+- **Better quality checks.** BFO's distinctions and RO's logical characteristics let a reasoner find modeling errors that are hard to spot by hand.
+- **Existing tools and conventions.** OBO has established practices for identifiers, definitions, term retirement and releases, supported by tools such as ROBOT and the Ontology Development Kit.
+- **More reuse of RadLex.** Radiology is RadLex's distinctive contribution. Following shared conventions makes that content easier for other ontologies to adopt.
+
+## Requirements
+
+- **RadLex stands alone.** Users can open and use RadLex without loading or consulting any other ontology.
+- **RadLex reuses what exists.** It does not redefine established terms or depart from OBO and BFO practice without a reason.
+- **Existing RadLex codes keep working.** Codes such as `RID39224` are stored in external systems and never change.
+
+The first two requirements are compatible. Standing alone depends on what the release file contains, not on who owns the IRIs in it. If the file includes the label, definition and axioms of each external term, no other ontology is needed.
+
+## Summary
+
+| Question | Recommendation |
+|---|---|
+| Upper-level classes | Include a small set of BFO classes in the RadLex release, with their original IRIs |
+| Domain concepts also in OBO | Keep RadLex classes and IDs, and map them to the OBO classes |
+| Relations | Use RO relations with their original IRIs where the meaning matches; keep RadLex properties for the rest |
+| IRI pattern | `http://radlex.org/ontology/RADLEX_0039224`, written as the CURIE `RADLEX:0039224` |
+| Legacy codes | Keep `RID39224` as an annotation on every class |
+
+## 1. Upper-level classes
+
+### Recommendation
+
+Include the BFO classes that RadLex needs, using their original IRIs. For each one, include its:
+
+- label and definition
+- superclass
+- relevant disjointness axioms
+- source, given with `rdfs:isDefinedBy`
+
+```turtle
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+obo:BFO_0000040 a owl:Class ;
+    rdfs:label "material entity" ;
+    obo:IAO_0000115 "(definition text from BFO)" ;
+    rdfs:subClassOf obo:BFO_0000004 ;
+    rdfs:isDefinedBy obo:bfo.owl .
+```
+
+### Guidelines
+
+- **Keep the set small.** Import only the classes that RadLex classes sit under, probably 10 to 15.
+- **Keep existing RadLex classes.** Place them under BFO classes. Use `owl:equivalentClass` only where the meanings are identical.
+- **Do not force difficult branches.** "Clinical finding", for example, could mean a disorder, an observation or a statement about one. Leave such branches directly under the RadLex root until their meaning is settled.
+- **Add BFO one branch at a time, with a reasoner running.** Disjointness axioms are likely to expose existing modeling errors.
+- **Use the unversioned ontology IRI in `rdfs:isDefinedBy`.** Record the imported version in the ontology header. The annotation is documentation only; it has no effect on reasoning.
+
+### Alternatives considered
+
+| Alternative | Why not |
+|---|---|
+| Create RadLex IRIs for BFO terms, with xrefs to the originals | Xrefs have no logical meaning, so reasoners would treat the two terms as unrelated. Adding `owl:equivalentClass` would fix that, but brings the BFO IRI back along with a duplicate to maintain. |
+| Use `owl:imports` in the release | Users would depend on other files being available. |
+| Use COB instead of BFO | [COB](https://obofoundry.org/COB/) is simpler and BFO-compatible, but its repository describes it as experimental. It is worth revisiting. |
+
+## 2. Domain concepts shared with OBO
+
+Many RadLex concepts, such as anatomical structures and diseases, are also modeled in OBO ontologies. These need a different policy from upper-level classes, because they are what RadLex users annotate and code with.
+
+### Recommendation
+
+**If users would code with a concept, it gets a RadLex class and ID, mapped to the OBO class.** This applies even when a good OBO class already exists.
+
+| Case | Policy |
+|---|---|
+| Already in both RadLex and OBO | Keep the RadLex class and ID, and add a reviewed mapping |
+| New to RadLex, and users would code with it | Create a RadLex class, with its OBO mapping from the start |
+| New to RadLex, but needed only inside definitions or axioms | Include the OBO class with its original IRI, as for upper-level classes |
+| Missing from OBO, and not specific to radiology | Create a RadLex class, and suggest the term to the relevant OBO ontology |
+
+The reasons are:
+
+- **Users need one set of codes.** Mixing RadLex IDs with those of several other ontologies would make RadLex harder to use.
+- **Similar labels can hide different meanings.** Uberon, for example, covers many species, while RadLex describes human anatomy.
+- **RadLex needs control of its own content.** If an OBO ontology merges, retires or moves a class, RadLex codes and hierarchy should not change as a result.
+
+There is precedent within OBO: Mondo keeps its own disease classes and maps them to other disease ontologies.
+
+This policy can change by area. RadLex could later adopt OBO classes directly for an area such as units of measurement, if a review shows that their coverage and meaning fit.
+
+### Mapping relations
+
+Use the SKOS mapping relations:
+
+| Relation | The other concept is |
+|---|---|
+| `skos:exactMatch` | The same in meaning |
+| `skos:closeMatch` | Similar, but not interchangeable |
+| `skos:broadMatch` | Broader than the RadLex concept |
+| `skos:narrowMatch` | Narrower than the RadLex concept |
+| `skos:relatedMatch` | Associated, but neither broader nor narrower |
+
+- **Generate `oboInOwl:hasDbXref` from exact matches.** Xrefs are still the most common form of mapping in OBO, and many tools look for them. They do not say what kind of match they represent, so editors should not write them by hand as mappings. In RadLex, an xref on a class always means an exact match.
+- **Do not use `owl:equivalentClass` in the main release.** One wrong mapping could introduce errors throughout both hierarchies. A separate, optional bridge file could serve users who want to reason across ontologies.
+- **Keep definitions consistent.** For an exact match, adopt the OBO definition with attribution, or record why the RadLex definition differs.
+
+### Workflow
+
+Editors add mappings in Protégé, as annotations whose value is a CURIE. The build does the rest.
+
+| Step | Example |
+|---|---|
+| 1. An editor adds a mapping | `skos:exactMatch "UBERON:0035933"` |
+| 2. The build checks the prefix and ID | `UBERN:0035933` fails |
+| 3. The build converts the CURIE to an IRI | `http://purl.obolibrary.org/obo/UBERON_0035933` |
+| 4. The build adds an xref for each exact match | `hasDbXref "UBERON:0035933"` |
+| 5. The build exports all mappings | `radlex.sssom.tsv` |
+
+[SSSOM](https://mapping-commons.github.io/sssom/) is a tab-separated format for sharing mappings. Each row holds one mapping and states how it was made. The build records "manual curation" unless an editor has annotated the mapping otherwise.
+
+**Prefixes are checked against [Bioregistry](https://bioregistry.io/),** so mappings are not limited to OBO ontologies. For example, it recognizes `SNOMEDCT_US:`, `SCTID:` and `SNOMEDCT:` as SNOMED CT. The build should also:
+
+- **Keep a short list of approved vocabularies.** Bioregistry covers far more than RadLex needs, so a typing error could match an unrelated prefix.
+- **Write one prefix per vocabulary in releases,** whichever synonym the editor used.
+- **Use Bioregistry's RDF IRI format, not its default web link.** For SNOMED CT, these are `http://snomed.info/id/…` and a BioPortal page. Some vocabularies, including UMLS and ICD-10-CM, have no RDF format listed, so RadLex would need to choose one before approving them.
+- **Require seven digits for OBO IDs that use them.** Bioregistry's own pattern for Uberon accepts any number of digits.
+- **Use a fixed version of Bioregistry,** so that builds are repeatable.
+
+These checks cannot detect a valid ID for the wrong concept. Mappings still need review, helped by comparing labels with the source ontology.
+
+**For bulk mapping,** review candidates in a spreadsheet and load the approved ones with a ROBOT template. Keep a list of rejected candidates so that they are not reviewed again.
+
+## 3. Relations
+
+### Recommendation
+
+Review each RadLex property and handle it as follows:
+
+| Existing RadLex property | Action |
+|---|---|
+| Same meaning as an RO relation | Use the RO relation and retire the RadLex property |
+| Narrower than an RO relation, such as a specific kind of parthood | Keep it as a subproperty of the RO relation |
+| No RO counterpart | Keep it as a RadLex property |
+
+Include each RO relation with its original IRI, label, definition and logical characteristics, as for BFO classes.
+
+### Guidelines
+
+- **Use `BFO_0000050` for `part of`.** Despite its IRI, it is the parthood relation that RO and other OBO ontologies use. BFO 2020 has separate, time-aware parthood relations, which RadLex should not mix in. Give RO as its source in `rdfs:isDefinedBy`.
+- **Check that logical characteristics survive extraction.** Some methods, such as MIREOT, can drop transitivity, inverses and property chains.
+- **Do not generate inverse statements automatically.** "Every A is part of some B" does not imply "every B has some A as part".
+
+## 4. IRIs
+
+### Current problems
+
+- The ontology IRI and class IRIs use different hosts: `http://radlex.org/RID/RadLex.owl` and `http://www.radlex.org/RID/RID0`.
+- Class IRIs identify RadLex three times, as `radlex.org`, `RID/` and `RID`.
+- Local IDs do not follow the OBO pattern of a prefix, an underscore and a zero-padded number.
+
+### Recommendation
+
+Give each part of the IRI one job:
+
+| Part | Job | Current | Proposed |
+|---|---|---|---|
+| Host | Who owns it | `www.radlex.org` | `radlex.org` |
+| Path | What kind of resource it is, and where to route it | `RID/` | `ontology/` |
+| Local ID | Which term it is | `RID39224` | `RADLEX_0039224` |
+
+| Item | Pattern |
+|---|---|
+| Term IRI | `http://radlex.org/ontology/RADLEX_0039224` |
+| Ontology IRI | `http://radlex.org/ontology/radlex.owl` |
+| Version IRI | `http://radlex.org/ontology/releases/YYYY-MM-DD/radlex.owl` |
+
+The rules for local IDs are:
+
+- **Keep the existing number,** padded to seven digits. `RID39224` becomes `RADLEX_0039224`, so the mapping can be computed.
+- **Give RadLex properties numeric IDs too,** from a reserved range.
+- **Use `RADLEX_`, not `RID_`.** `RID_0039224` and `RID39224` are easy to confuse, which would cause silent mismatches when data is joined.
+
+### Codes and CURIEs
+
+| Form | Example | Use |
+|---|---|---|
+| Legacy code | `RID39224` | Stored in external systems; kept on every class in the `RadLexID` annotation |
+| CURIE | `RADLEX:0039224` | Papers, xrefs, mapping tables and queries |
+| IRI | `http://radlex.org/ontology/RADLEX_0039224` | RDF and OWL |
+
+Systems that store a coding system and a code separately, such as RadLex with `RID39224`, are unaffected. `RADLEX:RID39224` is not a valid CURIE under this scheme.
+
+### Prefixes
+
+```turtle
+@prefix RADLEX: <http://radlex.org/ontology/RADLEX_> .
+@prefix rlx:    <http://radlex.org/ontology/> .
+```
+
+- **`RADLEX:` is the public prefix.** It is always uppercase. The trailing underscore is intentional: OBO prefixes work the same way, so `GO:0050918` expands to `http://purl.obolibrary.org/obo/GO_0050918`.
+- **`rlx:` is internal.** It only makes files easier to read, as `obo:` does in OBO files. Tools cannot abbreviate names that begin with a digit in some formats, so they write `rlx:RADLEX_0039224` instead.
+- **`RID:` is for legacy IRIs only.** It expands to `http://www.radlex.org/RID/` and appears only in the mapping file.
+
+Do not publish `RADLEX:` before the new IRIs are released. Otherwise the same prefix would refer to two different schemes.
+
+### Migration
+
+1. Normalize legacy IRIs that lack `www`, such as `http://radlex.org/RID/RID15849`.
+2. Confirm that every legacy class ID is `RID` followed by at most seven digits, and that no two IDs share a number.
+3. Change the ontology, class and property IRIs together, in one major release.
+4. Map RadLex properties replaced by RO relations directly to the RO IRI. Do not create new RadLex IRIs for them.
+5. Publish a mapping file with the old IRI, new IRI and legacy code for each term.
+6. Redirect old IRIs permanently to the new ones.
+7. Request an update to the `radlex` entry in [Bioregistry](https://bioregistry.io/radlex). It currently accepts only IDs in the form `RID39224`, so `RADLEX:0039224` would be treated as invalid.
+
+## Release files
+
+| File | Contents | Audience |
+|---|---|---|
+| `radlex.owl` | RadLex and all included external terms, with no `owl:imports` | Most users |
+| `radlex-base.owl` | RadLex's own axioms only | Ontologies that import RadLex |
+| `radlex-simple.owl` (optional) | RadLex without the BFO layer | Browsing and pick lists |
+| `radlex.sssom.tsv` | Mappings from RadLex to other vocabularies | Data integration |
+
+Editors work with separate import modules, which are merged at release. The [Ontology Development Kit](https://oboacademy.github.io/obook/reference/release-artefacts) supports this workflow.
+
+### Licenses of included content
+
+| Source | License in the OBO registry | Attribution |
+|---|---|---|
+| BFO | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Required |
+| RO | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Not required, but good practice |
+
+Credit both in the ontology header and the release notes. For BFO, name the source, link to its license and say that RadLex includes only a subset. Check the license of any other ontology before including its content.
+
+## Tool configuration
+
+### Protégé
+
+Use these New Entities preferences:
+
+| Setting | Value |
+|---|---|
+| Specified IRI | `http://radlex.org/ontology` |
+| Followed by | `/` |
+| End with | Auto-generated ID |
+| Auto-ID prefix | `RADLEX_` |
+| Digit count | `7` |
+
+Do not use `http://radlex.org/ontology/RADLEX_` as the specified IRI. Protégé inserts a separator after any base IRI that does not end in `/` or `#`.
+
+Use version 5.6.6 or later, which can use Bioregistry to turn CURIEs in annotations into links.
+
+### ROBOT
+
+**Reading CURIEs.** ROBOT does not use prefixes declared in the ontology file to read CURIEs on the command line. Supply them with `--prefix`.
+
+**Writing prefixes.** `extract` and `filter` create a new ontology and lose the declared prefixes. `merge` keeps only those of its first input. ROBOT may then write `ontology:` in place of `rlx:`, and OBO-format files get IDs such as `ontology:RADLEX_0039224`. Restore both prefixes with `--add-prefix` at the end of every release target.
+
+This example does both:
+
+```sh
+robot --prefix "RADLEX: http://radlex.org/ontology/RADLEX_" \
+  extract --method BOT --input radlex.owl --term RADLEX:0039224 \
+  convert \
+    --add-prefix "RADLEX: http://radlex.org/ontology/RADLEX_" \
+    --add-prefix "rlx: http://radlex.org/ontology/" \
+    --output radlex-module.owl
+```
+
+Chain the steps in one command, as shown. If the output of `extract` is saved as RDF/XML first, that file already declares `ontology:`, and adding `rlx:` afterwards does not replace it.
+
+**Checking releases.** Fail the build if `xmlns:ontology=` appears in an RDF/XML release file.
+
+**Avoiding prefix conflicts.** Do not declare a second prefix for `http://radlex.org/ontology/`, because RDF/XML output keeps only one. Do not rely on the default (empty) prefix, because ROBOT resets it.
+
+These ROBOT behaviors were tested with version 1.9.11 on a small sample ontology. The mapping workflow was tested the same way, with Bioregistry 0.16.4. The Protégé settings and link behavior are based on its source code and should be confirmed in the application.
+
+## Proposed sequence
+
+1. Set up the release files and tool configuration.
+2. Review RadLex properties against RO.
+3. Migrate IRIs and adopt the matching RO relations in one major release.
+4. Add the BFO layer, one branch at a time.
+5. Add mappings one area at a time, starting with anatomy.
+
+Reviewing the properties before the migration avoids creating new IRIs for properties that are about to be retired. Steps 4 and 5 do not change any RadLex IRIs, so they can overlap and be spread over several releases.
+
+## If RadLex later joins OBO
+
+The recommendations on classes, relations and mappings would still apply. Three things would need attention:
+
+- **IRIs.** OBO term IRIs take the form `http://purl.obolibrary.org/obo/RADLEX_0039224`, and the prefix must be [allocated by OBO](https://obofoundry.org/id-policy). Joining would probably mean a second IRI migration. The numbers and the `RADLEX:0039224` CURIEs would stay the same, but the prefix would expand to a different IRI.
+- **Overlap.** OBO's [registration checklist](https://obofoundry.org/docs/RegistrationChecklist.html) requires reasonably comprehensive mappings where an ontology overlaps with existing ones. The mappings proposed here would help meet that. OBO also prefers that out-of-scope terms be imported, so some discussion is likely.
+- **License.** OBO expects an open license. RadLex currently has its own license from RSNA, so this would need RSNA's agreement.
+
+If membership becomes likely before the IRI migration, decide on it first, so that IRIs change only once.
+
+## Open questions
+
+- [ ] Does the committee accept a one-time change to all RadLex IRIs?
+- [ ] Is OBO membership likely enough in the next few years to delay that change?
+- [ ] Which BFO classes are needed, and which RadLex branches should stay unaligned for now?
+- [ ] Who at RSNA can set up and maintain redirects on radlex.org?
+- [ ] How long should the old IRIs be supported beyond the redirects, for example with a bridging file?
+- [ ] Which ID range should be reserved for RadLex properties?
+- [ ] Which vocabularies should be approved as mapping targets?
+- [ ] Do the license terms of SNOMED CT and similar vocabularies allow RadLex to publish mappings to them?
+- [ ] Who will review and maintain mappings?
+
+## References
+
+- [OBO Foundry identifier policy](https://obofoundry.org/id-policy)
+- [Core Ontology for Biology and Biomedicine (COB)](https://obofoundry.org/COB/)
+- [Release files in the Ontology Development Kit](https://oboacademy.github.io/obook/reference/release-artefacts)
+- [OBO registration checklist](https://obofoundry.org/docs/RegistrationChecklist.html)
+- [SSSOM: Simple Standard for Sharing Ontological Mappings](https://mapping-commons.github.io/sssom/)
+- [SKOS mapping relations](https://www.w3.org/TR/skos-reference/#mapping)
+- [RadLex on BioPortal](https://bioportal.bioontology.org/ontologies/RADLEX)
+- [RadLex in Bioregistry](https://bioregistry.io/radlex)

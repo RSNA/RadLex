@@ -123,16 +123,18 @@ This policy can change by area. RadLex could later adopt OBO classes directly fo
 
 ### Mapping relations
 
-Use the SKOS mapping relations:
+RadLex supports these five SKOS mapping relations, and no others. In particular, `skos:mappingRelation`, their abstract parent, is not used directly.
 
-| Relation | The other concept is |
-|---|---|
-| `skos:exactMatch` | The same in meaning |
-| `skos:closeMatch` | Similar, but not interchangeable |
-| `skos:broadMatch` | Broader than the RadLex concept |
-| `skos:narrowMatch` | Narrower than the RadLex concept |
-| `skos:relatedMatch` | Associated, but neither broader nor narrower |
+| Relation | The other concept is | Use in RadLex |
+|---|---|---|
+| `skos:exactMatch` | The same in meaning | Preferred |
+| `skos:closeMatch` | Similar enough to be interchangeable for some uses, but not all | Allowed, ideally with a note |
+| `skos:broadMatch` | Broader than the RadLex concept | Discouraged |
+| `skos:narrowMatch` | Narrower than the RadLex concept | Discouraged |
+| `skos:relatedMatch` | Associated, but neither broader nor narrower | Discouraged |
 
+- **Prefer a new class to a broad, narrow or related match.** Create a RadLex class that matches the external concept exactly, and state how it relates to the existing class, for example with `rdfs:subClassOf` or a part-of relation. This records the actual relationship, which a SKOS relation only hints at. Use the discouraged relations only where a new class is not practical, for example because the external concept is out of scope for RadLex.
+- **Say what makes a close match inexact.** Each `skos:closeMatch` should ideally have a note, as an `rdfs:comment` annotation on the mapping itself. The build copies it to the `comment` column of the SSSOM file.
 - **Generate `oboInOwl:hasDbXref` from exact matches.** Xrefs are still the most common form of mapping in OBO, and many tools look for them. They do not say what kind of match they represent, so editors should not write them by hand as mappings. An xref without a matching `skos:exactMatch` is one that has not been confirmed as exact; see [Existing cross-references](#existing-cross-references).
 - **Do not use `owl:equivalentClass` in the main release.** One wrong mapping could introduce errors throughout both hierarchies. A separate, optional bridge file could serve users who want to reason across ontologies.
 - **Keep definitions consistent.** For an exact match, adopt the OBO definition with attribution, or record why the RadLex definition differs.
@@ -145,7 +147,7 @@ No SKOS relation means "not yet reviewed". Even `skos:relatedMatch` makes a clai
 
 1. **Convert the existing values to `hasDbXref`,** using Bioregistry prefixes. Labels of the target concepts, recorded on some values with `RID:name` and `RID:UMLS_Term`, need to be kept or deliberately dropped.
 2. **When a match is confirmed as exact, replace the xref with `skos:exactMatch`.** The build adds the xref back in the release.
-3. **When a match is not exact, remove the xref** and use the SKOS relation that fits, because many tools read xrefs as equivalents.
+3. **When a match is not exact, remove the xref,** because many tools read xrefs as equivalents. Then follow the preferences under [Mapping relations](#mapping-relations): usually a new class with an exact match, or `skos:closeMatch` with a note.
 
 This conversion does not depend on the IRI migration. The release notes should warn that most xrefs are unreviewed.
 
@@ -167,8 +169,8 @@ This is RadLex's own policy. We found no OBO rule for converting xrefs to SKOS, 
 
 | Case | Example in RadLex | Handling |
 |---|---|---|
-| The target is broader or narrower | A2 segment of the anterior cerebral artery, and the FMA's postcommunicating part ([#58](https://github.com/RSNA/RadLex/issues/58)) | `skos:broadMatch` or `skos:narrowMatch` |
-| The target is similar or associated | `RID10003` oropharynx and `RID11174` oropharyngeal have the same UMLS code | `skos:closeMatch` or `skos:relatedMatch` for the class that is not the exact match |
+| The target is broader or narrower | A2 segment of the anterior cerebral artery, and the FMA's postcommunicating part ([#58](https://github.com/RSNA/RadLex/issues/58)) | Add a class for the target with an exact match, and relate the two classes. Otherwise, `skos:broadMatch` or `skos:narrowMatch` |
+| The target is similar or associated | `RID10003` oropharynx and `RID11174` oropharyngeal have the same UMLS code | Keep the exact match on one class. For the other, state its relation to that class, or use `skos:closeMatch` with a note |
 | The code is wrong | `RID10349` computed radiography and `RID11808` chromium both have `UMLS:C0008574` | Remove it from the wrong class |
 | Several live classes share a code | 165 codes, 90 of them from the FMA | Review these first. They may show duplicate classes, broader matches or errors |
 | A class has several codes from one vocabulary | 231 classes for Talairach and 86 for Freesurfer | Check whether the targets are parts of the structure |
@@ -186,7 +188,7 @@ Editors add mappings in Protégé, as annotations whose value is a CURIE. The bu
 | Step | Example |
 |---|---|
 | 1. An editor adds a mapping | `skos:exactMatch "UBERON:0035933"` |
-| 2. The build checks the prefix and ID | `UBERN:0035933` fails |
+| 2. The build checks the relation, prefix and ID | `UBERN:0035933` fails |
 | 3. The build converts the CURIE to an IRI | `http://purl.obolibrary.org/obo/UBERON_0035933` |
 | 4. The build adds an xref for each exact match | `hasDbXref "UBERON:0035933"` |
 | 5. The build exports all mappings, including unconfirmed xrefs with `oboInOwl:hasDbXref` as the predicate | `RadLex.sssom.tsv` |

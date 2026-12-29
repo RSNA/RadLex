@@ -272,7 +272,7 @@ RadLex can include SNOMED CT International Edition identifiers as cross-referenc
 
 - **Include identifiers only.** Do not copy SNOMED CT hierarchies, relationships or definitions, which need a SNOMED CT license. The GPS itself is under [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/), so do not redistribute a modified version of it.
 - **Credit SNOMED International** in the ontology header and the release notes.
-- **Treat national extension codes separately.** The GPS does not include them. Of the 551 `SNOMEDCT` values now in RadLex, 511 have International Edition identifiers and 40 have extension identifiers.
+- **Check codes with extension-format identifiers.** The GPS does not include national extensions, but a concept that moves from an extension to the International Edition keeps its identifier, so the format alone does not show which it is. Of the 551 `SNOMEDCT` values now in RadLex, 511 have International Edition identifiers. The other 40 have extension-format identifiers, and all 40 are in the July 2026 International Edition.
 
 ## Tool configuration
 
@@ -346,8 +346,7 @@ If membership becomes likely before the IRI migration, decide on it first, so th
 - [ ] How long should the old IRIs be supported beyond the redirects, for example with a bridging file?
 - [ ] Which ID range should be reserved for RadLex properties?
 - [ ] Which vocabularies should be approved as mapping targets?
-- [ ] Should RadLex keep its 40 SNOMED CT national extension codes, which the GPS does not cover? (International Edition codes are [settled](#snomed-ct-identifiers).)
-- [ ] Do the license terms of other mapping targets, such as UMLS and ICD-10-CM, allow RadLex to publish mappings to them?
+- [ ] Do the license terms of other mapping targets, such as UMLS and ICD-10-CM, allow RadLex to publish mappings to them? (SNOMED CT is [settled](#snomed-ct-identifiers).)
 - [ ] Who will review and maintain mappings?
 
 ## References

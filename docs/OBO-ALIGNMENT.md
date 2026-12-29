@@ -240,7 +240,7 @@ Do not publish `RADLEX:` before the new IRIs are released. Otherwise the same pr
 
 **Prerequisite:** [#14](https://github.com/RSNA/RadLex/issues/14) must be resolved first. Two classes, `RadLex_term` and `Non-RadLex_term`, have word IRIs instead of RID numbers, so they would fail step 2.
 
-1. Normalize legacy IRIs that lack `www`, such as `http://radlex.org/RID/RID15849`.
+1. Confirm that no class or property IRI lacks `www`. None does as of December 2026.
 2. Confirm that every legacy class ID is `RID` followed by at most seven digits, and that no two IDs share a number.
 3. Change the ontology, class and property IRIs together, in one major release.
 4. Map RadLex properties replaced by RO relations directly to the RO IRI. Do not create new RadLex IRIs for them.

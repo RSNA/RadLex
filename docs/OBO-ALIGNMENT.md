@@ -133,9 +133,49 @@ Use the SKOS mapping relations:
 | `skos:narrowMatch` | Narrower than the RadLex concept |
 | `skos:relatedMatch` | Associated, but neither broader nor narrower |
 
-- **Generate `oboInOwl:hasDbXref` from exact matches.** Xrefs are still the most common form of mapping in OBO, and many tools look for them. They do not say what kind of match they represent, so editors should not write them by hand as mappings. In RadLex, an xref on a class always means an exact match.
+- **Generate `oboInOwl:hasDbXref` from exact matches.** Xrefs are still the most common form of mapping in OBO, and many tools look for them. They do not say what kind of match they represent, so editors should not write them by hand as mappings. An xref without a matching `skos:exactMatch` is one that has not been confirmed as exact; see [Existing cross-references](#existing-cross-references).
 - **Do not use `owl:equivalentClass` in the main release.** One wrong mapping could introduce errors throughout both hierarchies. A separate, optional bridge file could serve users who want to reason across ontologies.
 - **Keep definitions consistent.** For an exact match, adopt the OBO definition with attribution, or record why the RadLex definition differs.
+
+### Existing cross-references
+
+**This section is a tentative proposal.** RadLex already has about 38,950 cross-references, as `RID:ExternalRefID` values on classes. About 34,250 of them are to the FMA. They do not say how closely the two concepts match, and for most of them we do not know yet.
+
+No SKOS relation means "not yet reviewed". Even `skos:relatedMatch` makes a claim, and SKOS does not allow it alongside `skos:exactMatch`. The proposal is therefore to use `hasDbXref` until a match has been reviewed:
+
+1. **Convert the existing values to `hasDbXref`,** using Bioregistry prefixes. Labels of the target concepts, recorded on some values with `RID:name` and `RID:UMLS_Term`, need to be kept or deliberately dropped.
+2. **When a match is confirmed as exact, replace the xref with `skos:exactMatch`.** The build adds the xref back in the release.
+3. **When a match is not exact, remove the xref** and use the SKOS relation that fits, because many tools read xrefs as equivalents.
+
+This conversion does not depend on the IRI migration. The release notes should warn that most xrefs are unreviewed.
+
+**Properties.** Keep `RID:ExternalRefID` as a parent property with no values of its own, and make `hasDbXref` and the SKOS mapping relations its subproperties. `RID:mapping_term` already plays this role for synonyms. Do not make `skos:exactMatch` a subproperty of `hasDbXref`: that would assert a relation between two external properties, which `AGENTS.md` rules out.
+
+Keep the definition of `hasDbXref` from the [OBO Metadata Ontology](https://obofoundry.org/ontology/omo.html) (OMO), and describe RadLex's usage in a comment:
+
+```turtle
+oboInOwl:hasDbXref a owl:AnnotationProperty ;
+    rdfs:label "has cross-reference"@en ;
+    obo:IAO_0000115 "An annotation property that links an ontology entity or a statement to a prefixed identifier or URI."@en ;
+    rdfs:comment "Imported from OMO. In RadLex, a value on a class identifies a related, possibly equivalent, concept in another vocabulary. The match has not been confirmed as exact unless skos:exactMatch is also given for the same concept."@en ;
+    rdfs:subPropertyOf RID:ExternalRefID .
+```
+
+This is RadLex's own policy. We found no OBO rule for converting xrefs to SKOS, but [SSSOM](https://mapping-commons.github.io/sssom/spec-model/) describes `hasDbXref` in similar terms: "two terms are related in some way".
+
+**Other cases to expect:**
+
+| Case | Example in RadLex | Handling |
+|---|---|---|
+| The target is broader or narrower | A2 segment of the anterior cerebral artery, and the FMA's postcommunicating part ([#58](https://github.com/RSNA/RadLex/issues/58)) | `skos:broadMatch` or `skos:narrowMatch` |
+| The target is similar or associated | `RID10003` oropharynx and `RID11174` oropharyngeal have the same UMLS code | `skos:closeMatch` or `skos:relatedMatch` for the class that is not the exact match |
+| The code is wrong | `RID10349` computed radiography and `RID11808` chromium both have `UMLS:C0008574` | Remove it from the wrong class |
+| Several live classes share a code | 165 codes, 90 of them from the FMA | Review these first. They may show duplicate classes, broader matches or errors |
+| A class has several codes from one vocabulary | 231 classes for Talairach and 86 for Freesurfer | Check whether the targets are parts of the structure |
+| The value is not a valid CURIE | 68 values, mostly `JHU_` names with spaces | Fix before converting |
+| The vocabulary is not in Bioregistry | To be checked, for example `ANAT_LOC` | Register a prefix, or define one locally |
+| The target code has been retired | To be checked | Use its replacement, or remove it |
+| The match was reviewed but not settled | None yet | Keep the xref and record the review |
 
 ### Workflow
 
@@ -147,7 +187,7 @@ Editors add mappings in Protégé, as annotations whose value is a CURIE. The bu
 | 2. The build checks the prefix and ID | `UBERN:0035933` fails |
 | 3. The build converts the CURIE to an IRI | `http://purl.obolibrary.org/obo/UBERON_0035933` |
 | 4. The build adds an xref for each exact match | `hasDbXref "UBERON:0035933"` |
-| 5. The build exports all mappings | `RadLex.sssom.tsv` |
+| 5. The build exports all mappings, including unconfirmed xrefs with `oboInOwl:hasDbXref` as the predicate | `RadLex.sssom.tsv` |
 
 [SSSOM](https://mapping-commons.github.io/sssom/) is a tab-separated format for sharing mappings. Each row holds one mapping and states how it was made. The build records "manual curation" unless an editor has annotated the mapping otherwise.
 
@@ -351,6 +391,7 @@ If membership becomes likely before the IRI migration, decide on it first, so th
 - [ ] Who at RSNA can set up and maintain redirects on radlex.org?
 - [ ] How long should the old IRIs be supported beyond the redirects, for example with a bridging file?
 - [ ] Which ID range should be reserved for RadLex properties?
+- [ ] Does the committee agree with the tentative proposal for [existing cross-references](#existing-cross-references)?
 - [ ] Which vocabularies should be approved as mapping targets?
 - [ ] Do the license terms of other mapping targets, such as UMLS and ICD-10-CM, allow RadLex to publish mappings to them? (SNOMED CT is [settled](#snomed-ct-identifiers).)
 - [ ] Who will review and maintain mappings?

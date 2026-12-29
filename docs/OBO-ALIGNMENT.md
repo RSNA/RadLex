@@ -141,13 +141,32 @@ RadLex supports these five SKOS mapping relations, and no others. In particular,
 
 ### Existing cross-references
 
-**This section is a tentative proposal.** RadLex already has about 38,950 cross-references, as `RID:ExternalRefID` values on classes. About 34,250 of them are to the FMA. They do not say how closely the two concepts match, and for most of them we do not know yet.
+**This section is a tentative proposal.** RadLex already has about 38,950 cross-references, as `RID:ExternalRefID` values on classes. About 34,250 of them are to the FMA. They do not say how closely the two concepts match, and most have not been reviewed.
 
 No SKOS relation means "not yet reviewed". Even `skos:relatedMatch` makes a claim, and SKOS does not allow it alongside `skos:exactMatch`. The proposal is therefore to use `hasDbXref` until a match has been reviewed:
 
 1. **Convert the existing values to `hasDbXref`,** using Bioregistry prefixes. Labels of the target concepts, recorded on some values with `RID:name` and `RID:UMLS_Term`, need to be kept or deliberately dropped.
 2. **When a match is confirmed as exact, replace the xref with `skos:exactMatch`.** The build adds the xref back in the release.
 3. **When a match is not exact, remove the xref,** because many tools read xrefs as equivalents. Then follow the preferences under [Mapping relations](#mapping-relations): usually a new class with an exact match, or `skos:closeMatch` with a note.
+
+**Most FMA xrefs are probably exact.** In December 2026 we compared all 34,256 of them with FMA 5.1.0:
+
+| RadLex label compared with the FMA term | Xrefs | Share |
+|---|---|---|
+| Same label, ignoring case and punctuation | 32,989 | 96.3% |
+| Match through a synonym | 763 | 2.2% |
+| Same words in a different order | 123 | 0.4% |
+| No name match | 318 | 0.9% |
+| Code not in FMA 5.1.0 | 63 | 0.2% |
+
+An AI agent (Claude) then judged a sample of 200, weighted towards the groups most likely to have problems. It found no errors among 100 with the same label. Of 100 matched by synonym or with no name match, 88 looked exact, 6 were uncertain, and 6 were not exact or were wrong. That suggests that roughly 45 to 105 of the xrefs in those two groups are not exact, so step 3 should not add many classes. These judgments need review by someone with anatomy expertise, and they say nothing about the roughly 4,700 xrefs to other vocabularies.
+
+**FMA xrefs with the same label could therefore be confirmed in bulk:**
+
+- **First, check a larger random sample.** For example, if 300 random xrefs contain no errors, the error rate is probably below 1%.
+- **Leave out codes shared by several live classes, and terms that the FMA has deprecated.**
+- **Record these mappings as matched by label,** not as manual curation, so that users can tell them apart.
+- **Review the rest one by one.** There are about 1,270, plus those left out above.
 
 This conversion does not depend on the IRI migration. The release notes should warn that most xrefs are unreviewed.
 
@@ -171,12 +190,12 @@ This is RadLex's own policy. We found no OBO rule for converting xrefs to SKOS, 
 |---|---|---|
 | The target is broader or narrower | A2 segment of the anterior cerebral artery, and the FMA's postcommunicating part ([#58](https://github.com/RSNA/RadLex/issues/58)) | Add a class for the target with an exact match, and relate the two classes. Otherwise, `skos:broadMatch` or `skos:narrowMatch` |
 | The target is similar or associated | `RID10003` oropharynx and `RID11174` oropharyngeal have the same UMLS code | Keep the exact match on one class. For the other, state its relation to that class, or use `skos:closeMatch` with a note |
-| The code is wrong | `RID10349` computed radiography and `RID11808` chromium both have `UMLS:C0008574` | Remove it from the wrong class |
-| Several live classes share a code | 165 codes, 90 of them from the FMA | Review these first. They may show duplicate classes, broader matches or errors |
+| The code is wrong | `RID10349` computed radiography and `RID11808` chromium both have `UMLS:C0008574` | Correct it, or remove it from the wrong class. [#96](https://github.com/RSNA/RadLex/issues/96) lists the known cases |
+| Several live classes share a code | 165 codes, 90 of them from the FMA | Review these first. They may show duplicate classes, broader matches or errors. [#97](https://github.com/RSNA/RadLex/issues/97) lists most of the FMA pairs |
 | A class has several codes from one vocabulary | 231 classes for Talairach and 86 for Freesurfer | Check whether the targets are parts of the structure |
 | The value is not a valid CURIE | 68 values, mostly `JHU_` names with spaces | Fix before converting |
 | The vocabulary is not in Bioregistry | To be checked, for example `ANAT_LOC` | Register a prefix, or define one locally |
-| The target code has been retired | To be checked | Use its replacement, or remove it |
+| The target code has been retired | 63 codes are not in FMA 5.1.0, and 44 are for terms that the FMA has deprecated. Other vocabularies are still to be checked | Use its replacement, or remove it |
 | The match was reviewed but not settled | None yet | Keep the xref and record the review |
 
 ### Workflow
@@ -396,6 +415,7 @@ If membership becomes likely before the IRI migration, decide on it first, so th
 - [ ] How long should the old IRIs be supported beyond the redirects, for example with a bridging file?
 - [ ] Which ID range should be reserved for RadLex properties?
 - [ ] Does the committee agree with the tentative proposal for [existing cross-references](#existing-cross-references)?
+- [ ] Should FMA cross-references with the same label be [confirmed in bulk](#existing-cross-references), after checking a larger sample?
 - [ ] Which vocabularies should be approved as mapping targets?
 - [ ] Do the license terms of other mapping targets, such as UMLS and ICD-10-CM, allow RadLex to publish mappings to them? (SNOMED CT is [settled](#snomed-ct-identifiers).)
 - [ ] Who will review and maintain mappings?

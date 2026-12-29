@@ -221,7 +221,7 @@ How to make common kinds of edits to `RadLex.owl`.
 
 Give each new class:
 
-* an IRI of the form `http://www.radlex.org/RID/RIDnnnnn`, with the same `RIDnnnnn` as its `RID:RadLexID` value
+* an IRI of the form `http://www.radlex.org/RID/RIDnnnnn`, with the same `RIDnnnnn` as its `RID:RadLexID` value (CI fails otherwise)
 * a preferred name as an English `rdfs:label` (language tag `en`)
 * a parent class, via `rdfs:subClassOf`
 * a definition, as `obo:IAO_0000115` (definition), with its source in `RID:Source`

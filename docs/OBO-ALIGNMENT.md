@@ -147,7 +147,7 @@ Editors add mappings in Protégé, as annotations whose value is a CURIE. The bu
 | 2. The build checks the prefix and ID | `UBERN:0035933` fails |
 | 3. The build converts the CURIE to an IRI | `http://purl.obolibrary.org/obo/UBERON_0035933` |
 | 4. The build adds an xref for each exact match | `hasDbXref "UBERON:0035933"` |
-| 5. The build exports all mappings | `radlex.sssom.tsv` |
+| 5. The build exports all mappings | `RadLex.sssom.tsv` |
 
 [SSSOM](https://mapping-commons.github.io/sssom/) is a tab-separated format for sharing mappings. Each row holds one mapping and states how it was made. The build records "manual curation" unless an editor has annotated the mapping otherwise.
 
@@ -204,8 +204,8 @@ Give each part of the IRI one job:
 | Item | Pattern |
 |---|---|
 | Term IRI | `http://radlex.org/ontology/RADLEX_0039224` |
-| Ontology IRI | `http://radlex.org/ontology/radlex.owl` |
-| Version IRI | `http://radlex.org/ontology/releases/YYYY-MM-DD/radlex.owl` |
+| Ontology IRI | `http://radlex.org/ontology/RadLex.owl` |
+| Version IRI | `http://radlex.org/ontology/releases/YYYY-MM-DD/RadLex.owl` |
 
 The rules for local IDs are:
 
@@ -252,10 +252,12 @@ Do not publish `RADLEX:` before the new IRIs are released. Otherwise the same pr
 
 | File | Contents | Audience |
 |---|---|---|
-| `radlex.owl` | RadLex and all included external terms, with no `owl:imports` | Most users |
-| `radlex-base.owl` | RadLex's own axioms only | Ontologies that import RadLex |
-| `radlex-simple.owl` (optional) | RadLex without the BFO layer | Browsing and pick lists |
-| `radlex.sssom.tsv` | Mappings from RadLex to other vocabularies | Data integration |
+| `RadLex.owl` | RadLex and all included external terms, with no `owl:imports` | Most users |
+| `RadLex-base.owl` | RadLex's own axioms only | Ontologies that import RadLex |
+| `RadLex-simple.owl` (optional) | RadLex without the BFO layer | Browsing and pick lists |
+| `RadLex.sssom.tsv` | Mappings from RadLex to other vocabularies | Data integration |
+
+The main file keeps its current name, `RadLex.owl`, so that existing downloads and scripts keep working. The other files follow the same capitalization.
 
 Editors work with separate import modules, which are merged at release. The [Ontology Development Kit](https://oboacademy.github.io/obook/reference/release-artefacts) supports this workflow.
 
@@ -304,11 +306,11 @@ This example does both:
 
 ```sh
 robot --prefix "RADLEX: http://radlex.org/ontology/RADLEX_" \
-  extract --method BOT --input radlex.owl --term RADLEX:0039224 \
+  extract --method BOT --input RadLex.owl --term RADLEX:0039224 \
   convert \
     --add-prefix "RADLEX: http://radlex.org/ontology/RADLEX_" \
     --add-prefix "rlx: http://radlex.org/ontology/" \
-    --output radlex-module.owl
+    --output RadLex-module.owl
 ```
 
 Chain the steps in one command, as shown. If the output of `extract` is saved as RDF/XML first, that file already declares `ontology:`, and adding `rlx:` afterwards does not replace it.
@@ -321,7 +323,7 @@ These ROBOT behaviors were tested with version 1.9.11 on a small sample ontology
 
 ## Proposed sequence
 
-1. Set up the release files and tool configuration.
+1. Set up the release files and tool configuration, building on the work to separate the edit file from the released file ([#87](https://github.com/RSNA/RadLex/issues/87)), convert the edit file to OWL Functional Syntax ([#89](https://github.com/RSNA/RadLex/issues/89)) and build releases in CI ([#90](https://github.com/RSNA/RadLex/issues/90)).
 2. Review RadLex properties against RO.
 3. Migrate IRIs and adopt the matching RO relations in one major release.
 4. Add the BFO layer, one branch at a time.

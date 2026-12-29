@@ -213,6 +213,8 @@ The rules for local IDs are:
 - **Give RadLex properties numeric IDs too,** from a reserved range.
 - **Use `RADLEX_`, not `RID_`.** `RID_0039224` and `RID39224` are easy to confuse, which would cause silent mismatches when data is joined.
 
+**The current rule applies until the migration.** New classes keep using `http://www.radlex.org/RID/RIDnnnnn` IRIs until the release that changes all IRIs. `AGENTS.md` and `docs/CONTRIBUTING.md` should be updated as part of that change.
+
 ### Codes and CURIEs
 
 | Form | Example | Use |

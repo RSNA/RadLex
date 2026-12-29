@@ -87,13 +87,19 @@ DIFF_OUT ?= docs/changes/$(BRANCH).md
 # BASE's copy of RadLex.owl. A BASE like upstream/main has a slash, which would name a subdirectory of tmp/.
 BASE_OWL = tmp/RadLex-$(subst /,-,$(BASE)).owl
 
+# ROBOT names an entity by whichever of its labels it finds first, which may be a German one, so
+# scripts/relabel_robot_diff.py renames everything by its English label. It needs only Python's standard library.
+PYTHON ?= python3
+
 .PHONY: diff
 diff: robot  ## Write a ROBOT diff of RadLex.owl against BASE (default main) to docs/changes/<branch>.md
 	@test -n "$(BRANCH)" || { echo "diff: not on a branch" >&2; exit 1; }
 	@test "$(BRANCH)" != "$(BASE)" || { echo "diff: on $(BASE) itself; switch to your working branch" >&2; exit 1; }
+	@command -v $(PYTHON) >/dev/null || { echo "diff: needs Python 3 ($(PYTHON) not found)" >&2; exit 1; }
 	mkdir -p tmp $(dir $(DIFF_OUT))
 	git show $(BASE):RadLex.owl > $(BASE_OWL)
 	$(ROBOT) diff --left $(BASE_OWL) --right RadLex.owl --format markdown --output $(DIFF_OUT)
+	$(PYTHON) scripts/relabel_robot_diff.py --left $(BASE_OWL) --right RadLex.owl $(DIFF_OUT)
 	@echo "Wrote $(DIFF_OUT)"
 
 # Re-saves RadLex.owl with ROBOT into tmp/ and counts the lines that differ. ROBOT round-trips main's RadLex.owl

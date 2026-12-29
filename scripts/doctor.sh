@@ -74,6 +74,13 @@ fi
 
 echo "Optional:"
 
+# `make diff` runs scripts/relabel_robot_diff.py.
+if command -v python3 >/dev/null 2>&1; then
+    ok "$(python3 --version 2>&1)"
+else
+    warn "Python 3: \`make diff\` needs it"
+fi
+
 driver=$(git config --get diff.owl.command)
 if [ -n "$driver" ]; then
     ok "git diff driver for OWL files ($driver)"

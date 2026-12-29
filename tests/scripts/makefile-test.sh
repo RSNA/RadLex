@@ -52,7 +52,9 @@ driver=$(git config --get diff.owl.command)
 
 step "make diff"
 branch=$(git branch --show-current)
-make diff BASE="$BASE"
+log=$(make diff BASE="$BASE")
+echo "$log"
+grep -q 'scripts/relabel_robot_diff.py' <<<"$log" || fail "make diff didn't relabel the diff"
 out="docs/changes/$branch.md"
 [ -s "$out" ] || fail "make diff didn't write $out"
 

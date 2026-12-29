@@ -21,6 +21,7 @@ Before contributing, ensure you have the following installed:
 | **Desktop Protégé** (v5.x) | OWL ontology editor | [protege.stanford.edu](https://protege.stanford.edu/) |
 | **Java** (11 or later; CI uses 21) | To run ROBOT. Check with `java -version`; macOS and Linux may already have it | [Eclipse Temurin install guide](https://adoptium.net/installation/) (installers and package managers for each platform) |
 | **[ROBOT](https://robot.obolibrary.org/)** | Command-line tool for running the integrity checks and generating diffs *(recommended)* | Install the pinned version with `tests/scripts/install-robot.sh` (see [step 4](#4-run-the-integrity-checks)); docs at [robot.obolibrary.org](https://robot.obolibrary.org/) |
+| **Python 3** *(optional)* | To run `make diff`. Check with `python3 --version`; no extra packages are needed | [python.org](https://www.python.org/downloads/) |
 
 Running `make doctor` checks for these tools and says what's missing. `make` with no target lists everything the `Makefile` can do.
 
@@ -28,7 +29,7 @@ Running `make doctor` checks for these tools and says what's missing. `make` wit
 
 The `Makefile` and scripts need a Unix shell. On Windows, run them in [WSL](https://learn.microsoft.com/windows/wsl/install) (e.g. Ubuntu):
 
-* **Install the tools inside WSL:** `sudo apt install git make curl openjdk-21-jre`. A Java installed on the Windows side doesn't count.
+* **Install the tools inside WSL:** `sudo apt install git make curl openjdk-21-jre python3`. A Java installed on the Windows side doesn't count.
 * **Clone inside WSL** (e.g. into `~/RadLex`) with WSL's `git`, not under `/mnt/c/`. Files there are much faster to work with, and line endings stay as the repository has them. Protégé on Windows can still open the file, at `\\wsl$\Ubuntu\home\<user>\RadLex\RadLex.owl`.
 * **Give WSL enough memory.** ROBOT needs more than 4 GB, and WSL gets half of Windows' memory by default. If `make doctor` warns about memory, set e.g. `memory=8GB` under `[wsl2]` in `%UserProfile%\.wslconfig`, then run `wsl --shutdown` from Windows.
 * **Use one git per clone.** Don't also open a WSL clone with Git for Windows or GitHub Desktop. Among other things, `make git-diff-driver` records a WSL path that Windows git can't run.
@@ -153,7 +154,13 @@ robot diff \
   --right RadLex.owl \
   --output "docs/changes/$(git branch --show-current).md" \
   --format markdown
+python3 scripts/relabel_robot_diff.py \
+  --left tmp/RadLex-main.owl \
+  --right RadLex.owl \
+  "docs/changes/$(git branch --show-current).md"
 ```
+
+The last command, which needs Python 3, names each class and property by its English label; ROBOT alone may pick another language's.
 
 > `--format markdown` produces a diff that renders readably on GitHub. Omit it to get ROBOT's default plain-text format.
 

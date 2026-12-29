@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Give a ROBOT markdown diff stable, readable display names.
 
-When to use it: after generating a markdown diff with `robot diff` (step 5
-of docs/CONTRIBUTING.md) and before committing it or pasting it into a PR.
+`make diff` runs this script for you.
+
+When to run it by hand: after generating a markdown diff with `robot diff`
+(step 5 of docs/CONTRIBUTING.md) and before committing it or pasting it into
+a PR.
 It does not run ROBOT itself; it post-processes ROBOT's output, so run it
 every time you regenerate the diff, passing the same two ontologies that
 were given to `robot diff`:

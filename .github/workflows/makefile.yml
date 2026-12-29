@@ -81,7 +81,7 @@ jobs:
       - name: Install the tools inside WSL
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y git make curl openjdk-21-jre
+          DEBIAN_FRONTEND=noninteractive apt-get install -y git make curl openjdk-21-jre python3
 
       # docs/CONTRIBUTING.md says to clone inside WSL with WSL's git, not on the Windows side, so this job doesn't use
       # actions/checkout. For a fork PR, github.sha is the PR's merge commit, which this repository has.
